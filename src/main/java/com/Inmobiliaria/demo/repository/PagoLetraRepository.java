@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -94,18 +95,22 @@ public interface PagoLetraRepository extends JpaRepository<PagoLetras, Integer> 
     @Query(value =
         "SELECT COALESCE(SUM(importe_pagado), 0) " +
         "FROM pago_letra " +
-        "WHERE DATE(fecha_pago) = :fecha " +
+        "WHERE fecha_pago >= :desde AND fecha_pago < :hasta " +
         "AND (anulado = false OR anulado IS NULL)",
         nativeQuery = true)
-    BigDecimal sumImportePagadoByFecha(@Param("fecha") LocalDate fecha);
+    BigDecimal sumImportePagadoByFechaRango(
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
 
     @Query(value =
         "SELECT COUNT(*) " +
         "FROM pago_letra " +
-        "WHERE DATE(fecha_pago) = :fecha " +
+        "WHERE fecha_pago >= :desde AND fecha_pago < :hasta " +
         "AND (anulado = false OR anulado IS NULL)",
         nativeQuery = true)
-    long countByFechaPago(@Param("fecha") LocalDate fecha);
+    long countByFechaRango(
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
 
     // ── Reporte ingresos ──────────────────────────────────────────────────────
 
@@ -128,14 +133,14 @@ public interface PagoLetraRepository extends JpaRepository<PagoLetras, Integer> 
         "SELECT MONTH(fecha_pago) AS mes, YEAR(fecha_pago) AS anio, " +
         "COALESCE(SUM(importe_pagado), 0) AS total " +
         "FROM pago_letra " +
-        "WHERE DATE(fecha_pago) BETWEEN :desde AND :hasta " +
+        "WHERE fecha_pago >= :desde AND fecha_pago < :hasta " +
         "AND (anulado = false OR anulado IS NULL) " +
         "GROUP BY YEAR(fecha_pago), MONTH(fecha_pago) " +
         "ORDER BY anio, mes",
         nativeQuery = true)
     List<Object[]> sumImportePagadoGroupedByMonth(
-            @Param("desde") LocalDate desde,
-            @Param("hasta") LocalDate hasta);
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
 
     @Query(value =
         "SELECT MONTH(p.fecha_pago) AS mes, YEAR(p.fecha_pago) AS anio, " +
@@ -143,30 +148,30 @@ public interface PagoLetraRepository extends JpaRepository<PagoLetras, Integer> 
         "COALESCE(SUM(p.importe_pagado), 0) AS total " +
         "FROM pago_letra p " +
         "LEFT JOIN comprobante c ON p.id_comprobante = c.id_comprobante " +
-        "WHERE DATE(p.fecha_pago) BETWEEN :desde AND :hasta " +
+        "WHERE p.fecha_pago >= :desde AND p.fecha_pago < :hasta " +
         "AND (p.anulado = false OR p.anulado IS NULL) " +
         "GROUP BY YEAR(p.fecha_pago), MONTH(p.fecha_pago), " +
         "CASE WHEN c.tipo_comprobante = 'BOLETA' THEN 'BOLETA' ELSE 'RECIBO' END " +
         "ORDER BY anio, mes",
         nativeQuery = true)
     List<Object[]> sumByMonthAndComprobanteType(
-            @Param("desde") LocalDate desde,
-            @Param("hasta") LocalDate hasta);
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
 
     @Query(value =
         "SELECT MONTH(fecha_pago) AS mes, YEAR(fecha_pago) AS anio, " +
         "CASE WHEN medio_pago = 'EFECTIVO' THEN 'EFECTIVO' ELSE 'BANCARIO' END AS tipo, " +
         "COALESCE(SUM(importe_pagado), 0) AS total " +
         "FROM pago_letra " +
-        "WHERE DATE(fecha_pago) BETWEEN :desde AND :hasta " +
+        "WHERE fecha_pago >= :desde AND fecha_pago < :hasta " +
         "AND (anulado = false OR anulado IS NULL) " +
         "GROUP BY YEAR(fecha_pago), MONTH(fecha_pago), " +
         "CASE WHEN medio_pago = 'EFECTIVO' THEN 'EFECTIVO' ELSE 'BANCARIO' END " +
         "ORDER BY anio, mes",
         nativeQuery = true)
     List<Object[]> sumByMonthAndMedioPago(
-            @Param("desde") LocalDate desde,
-            @Param("hasta") LocalDate hasta);
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
 
     @Query(value =
         "SELECT COALESCE(SUM(importe_pagado), 0) " +

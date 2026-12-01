@@ -10,7 +10,9 @@ import com.Inmobiliaria.demo.enums.EstadoLote;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
-@Table(name = "lote")
+@Table(name = "lote", indexes = {
+    @Index(name = "idx_lote_programa_estado", columnList = "id_programa, estado")
+})
 @Getter
 @Setter
 @NoArgsConstructor

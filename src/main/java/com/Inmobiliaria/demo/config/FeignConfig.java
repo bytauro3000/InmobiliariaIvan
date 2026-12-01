@@ -37,4 +37,16 @@ public class FeignConfig {
             }
         };
     }
+
+    /**
+     * Timeouts de Feign: evita que el dashboard quede colgado esperando al
+     * microservicio de servicios basicos (Render puede tardar en despertar).
+     */
+    @Bean
+    public feign.Request.Options feignRequestOptions() {
+        return new feign.Request.Options(
+                3_000, java.util.concurrent.TimeUnit.MILLISECONDS,
+                8_000, java.util.concurrent.TimeUnit.MILLISECONDS,
+                true);
+    }
 }

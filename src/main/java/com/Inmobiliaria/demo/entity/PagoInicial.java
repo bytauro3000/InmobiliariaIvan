@@ -6,7 +6,9 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "pago_inicial")
+@Table(name = "pago_inicial", indexes = {
+    @Index(name = "idx_pago_inicial_fecha_anulado", columnList = "fecha_pago, anulado")
+})
 @Getter
 @Setter
 @NoArgsConstructor
