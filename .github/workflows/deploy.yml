@@ -1,4 +1,4 @@
-name: Deploy Backend to Hetzner + Render
+name: Deploy Backend to Hetzner
 
 on:
   push:
@@ -44,11 +44,6 @@ jobs:
           # ✅ Se usan las variables de tus secretos para formar la ruta completa
           tags: "${{ secrets.DOCKER_HUB_USERNAME }}/${{ secrets.DOCKER_HUB_REPO }}:latest"
 
-      # ── NOTIFICAR A RENDER (Merruic) ──
-      # Ivan ya no se despliega en Render (migrado a Hetzner).
-      - name: Notificar a Render (Merruic)
-        run: curl -f "${{ secrets.RENDER_DEPLOY_HOOK_MERRUIC }}"
-
   # ── DESPLIEGUE EN HETZNER (monolito Ivan) ──
   # Job separado. Los secrets NO pueden usarse en condiciones `if`,
   # por eso este job se ejecuta siempre (los secrets ya están configurados).
@@ -70,4 +65,24 @@ jobs:
             cd ${{ secrets.HETZNER_DEPLOY_DIR }}
             docker compose pull inmobiliariaivan
             docker compose up -d inmobiliariaivan
+            docker image prune -f
+
+  # ── DESPLIEGUE EN HETZNER (monolito Merruic) ──
+  # Mismo host que Ivan, pero su propio directorio y docker-compose.
+  deploy-hetzner-merruic:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Desplegar Merruic en Hetzner (SSH)
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USER }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          disable_host_key_checking: true
+          script: |
+            cd /opt/merruic
+            docker compose pull
+            docker compose up -d
             docker image prune -f
