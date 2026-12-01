@@ -641,7 +641,7 @@ public class PagoLetraServiceImpl implements PagoLetraService {
         pago.setDescuentoAplicado(BigDecimal.ZERO);
         pago.setEsLetraGratis(false);
 
-        // ── Comprobante (enviar a APIPERU antes de guardar si es BOLETA) ───────
+        // ── Comprobante (enviar a API-SUNAT antes de guardar si es BOLETA) ───────
         Comprobante comprobante = null;
         Map<String, Object> sunatRespuesta = null;
 
@@ -656,7 +656,7 @@ public class PagoLetraServiceImpl implements PagoLetraService {
                 request.getSeriePersonalizada()
             );
 
-            // Si es BOLETA con serie B (B001), enviar a APIPERU ANTES de guardar en BD
+            // Si es BOLETA con serie B (B001), enviar a API-SUNAT ANTES de guardar en BD
             // Serie E (EB01) se registra localmente como RECIBO
             if (request.getTipoComprobante() == TipoComprobante.BOLETA
                 && comprobante.getSerie() != null

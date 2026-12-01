@@ -5,11 +5,9 @@ import com.Inmobiliaria.demo.entity.Comprobante;
 import com.Inmobiliaria.demo.entity.Contrato;
 import com.Inmobiliaria.demo.service.SunatApiSunatClient;
 import com.Inmobiliaria.demo.service.SunatEnvioService;
-import com.Inmobiliaria.demo.service.SunatIntegrationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -21,11 +19,6 @@ public class SunatEnvioServiceImpl implements SunatEnvioService {
 
     private static final Logger log = LoggerFactory.getLogger(SunatEnvioServiceImpl.class);
 
-    /** Proveedor de facturacion: apisperu (default) o apisunat. Se lee de env (SUNAT_PROVIDER). */
-    @Value("${sunat.provider:apisperu}")
-    private String sunatProvider;
-
-    private final SunatIntegrationService sunatIntegrationService;
     private final SunatApiSunatClient sunatApiSunatClient;
 
     @Override
@@ -33,17 +26,10 @@ public class SunatEnvioServiceImpl implements SunatEnvioService {
                                             Comprobante comprobante, BigDecimal monto,
                                             String descripcionDetalle,
                                             String numeroOperacion) {
-        log.info("Enviando comprobante {} a SUNAT (proveedor={})...",
-                comprobante.getNumeroCompleto(), sunatProvider);
+        log.info("Enviando comprobante {} a SUNAT...", comprobante.getNumeroCompleto());
 
-        Map<String, Object> respuesta;
-        if ("apisunat".equalsIgnoreCase(sunatProvider)) {
-            respuesta = sunatApiSunatClient.enviarBoleta(
-                    cliente, contrato, comprobante, monto, descripcionDetalle, numeroOperacion);
-        } else {
-            respuesta = sunatIntegrationService.enviarBoleta(
-                    cliente, contrato, comprobante, monto, descripcionDetalle, numeroOperacion);
-        }
+        Map<String, Object> respuesta = sunatApiSunatClient.enviarBoleta(
+                cliente, contrato, comprobante, monto, descripcionDetalle, numeroOperacion);
 
         String estado = respuesta != null ? (String) respuesta.get("estadoSunat") : "ERROR";
         if ("ERROR".equals(estado)) {
@@ -77,16 +63,9 @@ public class SunatEnvioServiceImpl implements SunatEnvioService {
         log.info("Enviando nota de credito {} a SUNAT (anula {})...",
                 notaCredito.getNumeroCompleto(), comprobanteOriginal.getNumeroCompleto());
 
-        Map<String, Object> respuesta;
-        if ("apisunat".equalsIgnoreCase(sunatProvider)) {
-            respuesta = sunatApiSunatClient.enviarNotaCredito(
-                    cliente, contrato, notaCredito, comprobanteOriginal, monto,
-                    descripcionDetalle, codMotivo, desMotivo);
-        } else {
-            respuesta = sunatIntegrationService.enviarNotaCredito(
-                    cliente, contrato, notaCredito, comprobanteOriginal, monto,
-                    descripcionDetalle, codMotivo, desMotivo);
-        }
+        Map<String, Object> respuesta = sunatApiSunatClient.enviarNotaCredito(
+                cliente, contrato, notaCredito, comprobanteOriginal, monto,
+                descripcionDetalle, codMotivo, desMotivo);
 
         String estado = respuesta != null ? (String) respuesta.get("estadoSunat") : "ERROR";
         if ("ERROR".equals(estado)) {

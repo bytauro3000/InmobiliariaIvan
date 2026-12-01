@@ -314,7 +314,7 @@ public class MoraServiceImpl implements MoraService {
         pago.setNumeroOperacion(request.getNumeroOperacion());
         pago.setObservaciones(request.getObservaciones());
 
-        // ── Comprobante (enviar a APIPERU antes de guardar si es BOLETA) ───────
+        // ── Comprobante (enviar a API-SUNAT antes de guardar si es BOLETA) ───────
         Comprobante comprobante = null;
         Map<String, Object> sunatRespuesta = null;
 
@@ -328,7 +328,7 @@ public class MoraServiceImpl implements MoraService {
                 request.getNumeroComprobantePersonalizado()
             );
 
-            // Si es BOLETA, enviar a APIPERU ANTES de guardar en BD
+            // Si es BOLETA, enviar a API-SUNAT ANTES de guardar en BD
             if (request.getTipoComprobante() == TipoComprobante.BOLETA) {
                 Cliente cliente = mora.getLetra().getContrato().getClientes().iterator().next().getCliente();
                 String descripcion = "Pago de mora";

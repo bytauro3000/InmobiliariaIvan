@@ -217,7 +217,7 @@ public class ContratoServiceImpl implements ContratoService {
 
             // ── PASO 2: ahora que pagoGuardado tiene ID, generar comprobante ──
             if (piReq.getTipoComprobante() != null) {
-                // ── Comprobante inicial (enviar a APIPERU antes de guardar si es BOLETA) ──
+                // ── Comprobante inicial (enviar a API-SUNAT antes de guardar si es BOLETA) ──
                 Comprobante compInicial = comprobanteService.generarComprobanteConNumero(
                     piReq.getTipoComprobante(),
                     TipoOrigenComprobante.PAGO_INICIAL,
@@ -227,7 +227,7 @@ public class ContratoServiceImpl implements ContratoService {
                     piReq.getNumeroComprobantePersonalizado()
                 );
 
-                // Si es BOLETA con serie B (B001), enviar a APIPERU ANTES de guardar en BD
+                // Si es BOLETA con serie B (B001), enviar a API-SUNAT ANTES de guardar en BD
                 // Serie E (EB01) se registra localmente como RECIBO (igual que pago de letras)
                 if (piReq.getTipoComprobante() == TipoComprobante.BOLETA
                         && compInicial.getSerie() != null

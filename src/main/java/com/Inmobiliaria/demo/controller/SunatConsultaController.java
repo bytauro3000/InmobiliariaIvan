@@ -4,9 +4,8 @@ import com.Inmobiliaria.demo.entity.Comprobante;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
 import com.Inmobiliaria.demo.enums.TipoOrigenComprobante;
 import com.Inmobiliaria.demo.repository.ComprobanteRepository;
-import com.Inmobiliaria.demo.service.EmpresaService;
 import com.Inmobiliaria.demo.service.PagoLetraService;
-import com.Inmobiliaria.demo.service.SunatIntegrationService;
+import com.Inmobiliaria.demo.service.SunatApiSunatClient;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,9 +21,8 @@ import java.util.Map;
 public class SunatConsultaController {
 
     private static final Logger log = LoggerFactory.getLogger(SunatConsultaController.class);
-    private final SunatIntegrationService sunatIntegrationService;
+    private final SunatApiSunatClient sunatApiSunatClient;
     private final ComprobanteRepository comprobanteRepository;
-    private final EmpresaService empresaService;
     private final PagoLetraService pagoLetraService;
 
     @GetMapping("/consultar")
@@ -33,8 +31,27 @@ public class SunatConsultaController {
             @RequestParam String serie,
             @RequestParam String numero,
             @RequestParam(required = false) String ruc) {
-        Map<String, Object> resultado = sunatIntegrationService.consultarEstadoBoleta(tipo, serie, numero, ruc);
-        return ResponseEntity.ok(resultado);
+        try {
+            Map<String, Object> resultado = sunatApiSunatClient.consultarEstadoComprobante(
+                    serie.toUpperCase(), Integer.valueOf(numero), mapTipo(tipo));
+            return ResponseEntity.ok(resultado);
+        } catch (NumberFormatException e) {
+            Map<String, Object> error = new HashMap<>();
+            error.put("estadoSunat", "ERROR");
+            error.put("mensaje", "Numero de comprobante invalido: " + numero);
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
+
+    private TipoComprobante mapTipo(String tipo) {
+        if (tipo == null) {
+            return TipoComprobante.BOLETA;
+        }
+        return switch (tipo.trim().toUpperCase()) {
+            case "07", "NOTA_CREDITO", "NOTA-CREDITO" -> TipoComprobante.NOTA_CREDITO;
+            case "01", "FACTURA" -> TipoComprobante.FACTURA;
+            default -> TipoComprobante.BOLETA;
+        };
     }
 
     /**
@@ -81,25 +98,35 @@ public class SunatConsultaController {
 
             String estadoAnterior = comp.getEstadoSunat();
 
-            // Consultar estado real en SUNAT
-            String ruc = empresaService.obtenerActiva().getRuc();
-            String tipoDoc = comp.getTipoComprobante() == TipoComprobante.BOLETA ? "03" : "07";
-            Map<String, Object> estado = sunatIntegrationService.consultarEstadoBoleta(
-                    tipoDoc, comp.getSerie(), String.valueOf(comp.getNumero()), ruc);
+            // Consultar estado real en API-SUNAT
+            Map<String, Object> estado = sunatApiSunatClient.consultarEstadoComprobante(
+                    comp.getSerie(), comp.getNumero(), comp.getTipoComprobante());
 
             String estadoSunat = (String) estado.getOrDefault("estadoSunat", "ERROR");
+
+            if ("NO_ENCONTRADO".equals(estadoSunat) || "ERROR".equals(estadoSunat)) {
+                response.put("success", false);
+                response.put("idComprobante", comp.getIdComprobante());
+                response.put("numeroCompleto", comp.getNumeroCompleto());
+                response.put("estadoActual", comp.getEstadoSunat());
+                response.put("mensaje", "No se pudo sincronizar con API-SUNAT: "
+                        + estado.getOrDefault("mensaje", estadoSunat));
+                return ResponseEntity.ok(response);
+            }
 
             // Actualizar comprobante
             if ("ACEPTADA".equals(estadoSunat)) {
                 comp.setEstadoSunat("ACEPTADA");
-                String cdrZip = (String) estado.get("cdrZip");
-                if (cdrZip != null && !cdrZip.isBlank()) {
-                    comp.setCdrBase64(cdrZip);
+                comp.setSunatError(null);
+                String hash = (String) estado.get("hash");
+                if (hash != null && !hash.isBlank()) {
+                    comp.setHashCdr(hash);
                 }
-            } else if ("CDR_PENDIENTE".equals(estadoSunat)) {
+            } else if ("PENDIENTE".equals(estadoSunat)) {
                 comp.setEstadoSunat("PENDIENTE");
             } else {
                 comp.setEstadoSunat("RECHAZADA");
+                comp.setSunatError((String) estado.get("codigoError"));
             }
 
             comp = comprobanteRepository.save(comp);
@@ -147,10 +174,17 @@ public class SunatConsultaController {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            String ruc = empresaService.obtenerActiva().getRuc();
-            Map<String, Object> estado = sunatIntegrationService.consultarEstadoBoleta("03", serie, String.valueOf(numero), ruc);
+            Map<String, Object> estado = sunatApiSunatClient.consultarEstadoComprobante(
+                    serie.toUpperCase(), numero, TipoComprobante.BOLETA);
 
             String estadoSunat = (String) estado.getOrDefault("estadoSunat", "ERROR");
+
+            if ("NO_ENCONTRADO".equals(estadoSunat) || "ERROR".equals(estadoSunat)) {
+                response.put("success", false);
+                response.put("mensaje", "No se encontro la boleta en API-SUNAT: "
+                        + estado.getOrDefault("mensaje", estadoSunat));
+                return ResponseEntity.ok(response);
+            }
 
             Comprobante comp = new Comprobante();
             comp.setTipoComprobante(TipoComprobante.BOLETA);
@@ -162,11 +196,14 @@ public class SunatConsultaController {
             comp.setTipoOrigen(TipoOrigenComprobante.valueOf(tipoOrigen));
             comp.setDescripcion(descripcion);
             comp.setEmailEnviado(false);
-            comp.setEstadoSunat("ACEPTADA");
+            comp.setEstadoSunat(estadoSunat);
 
-            String cdrZip = (String) estado.get("cdrZip");
-            if (cdrZip != null && !cdrZip.isBlank()) {
-                comp.setCdrBase64(cdrZip);
+            String hash = (String) estado.get("hash");
+            if (hash != null && !hash.isBlank()) {
+                comp.setHashCdr(hash);
+            }
+            if ("RECHAZADA".equals(estadoSunat)) {
+                comp.setSunatError((String) estado.get("codigoError"));
             }
 
             comp = comprobanteRepository.save(comp);
@@ -175,7 +212,7 @@ public class SunatConsultaController {
             response.put("mensaje", "Boleta recuperada exitosamente.");
             response.put("idComprobante", comp.getIdComprobante());
             response.put("numeroCompleto", comp.getNumeroCompleto());
-            response.put("cdrDisponible", cdrZip != null && !cdrZip.isBlank());
+            response.put("hashDisponible", hash != null && !hash.isBlank());
 
         } catch (Exception e) {
             log.error("Error al recuperar boleta: {}", e.getMessage(), e);

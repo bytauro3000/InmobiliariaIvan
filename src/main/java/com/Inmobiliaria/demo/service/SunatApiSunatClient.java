@@ -657,8 +657,7 @@ public class SunatApiSunatClient {
     }
 
     /**
-     * Deriva el nombre del departamento desde los 2 primeros dígitos del ubigeo,
-     * igual que hace la integración con APIPERU (SunatIntegrationServiceImpl).
+     * Deriva el nombre del departamento desde los 2 primeros dígitos del ubigeo.
      * Si el ubigeo es null o inválido, devuelve null.
      */
     private String derivarDepartamento(String ubigeo) {
