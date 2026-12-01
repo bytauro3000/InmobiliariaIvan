@@ -58,13 +58,12 @@ jobs:
           host: ${{ secrets.HETZNER_HOST }}
           username: ${{ secrets.HETZNER_USER }}
           key: ${{ secrets.HETZNER_SSH_KEY }}
-          # Desactiva la verificacion de host key (el servidor fue recreado y
-          # la huella cambia; para un deploy por llave no es necesario verificarla).
-          disable_host_key_checking: true
           script: |
             cd ${{ secrets.HETZNER_DEPLOY_DIR }}
             docker compose pull inmobiliariaivan
             docker compose up -d inmobiliariaivan
+            # El prune se ejecuta solo en este job para evitar la carrera con
+            # el job de Merruic (ambos comparten el mismo daemon Docker).
             docker image prune -f
 
   # ── DESPLIEGUE EN HETZNER (monolito Merruic) ──
@@ -80,9 +79,7 @@ jobs:
           host: ${{ secrets.HETZNER_HOST }}
           username: ${{ secrets.HETZNER_USER }}
           key: ${{ secrets.HETZNER_SSH_KEY }}
-          disable_host_key_checking: true
           script: |
             cd /opt/merruic
             docker compose pull
             docker compose up -d
-            docker image prune -f
