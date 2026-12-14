@@ -31,7 +31,6 @@ public interface SeparacionRepository extends JpaRepository<Separacion, Integer>
     @EntityGraph(attributePaths = {
         "clientes.cliente", 
         "lotes.lote", 
-        "lotes.lote.programa",
         "vendedor"
     })
     @Override

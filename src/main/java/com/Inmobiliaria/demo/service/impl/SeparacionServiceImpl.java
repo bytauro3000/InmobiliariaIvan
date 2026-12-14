@@ -187,9 +187,7 @@ public class SeparacionServiceImpl implements SeparacionService {
             dto.setLotes(s.getLotes().stream()
                 .map(sl -> new SeparacionResumenDTO.LoteDetalleDTO(
                     sl.getLote().getManzana(),
-                    sl.getLote().getNumeroLote(),
-                    sl.getLote().getPrograma() != null
-                        ? sl.getLote().getPrograma().getNombrePrograma() : null))
+                    sl.getLote().getNumeroLote()))
                 .collect(Collectors.toList()));
         }
 
