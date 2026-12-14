@@ -23,6 +23,7 @@ import com.Inmobiliaria.demo.service.PagoLetraService;
 import com.Inmobiliaria.demo.repository.ComprobanteRepository;
 import com.Inmobiliaria.demo.util.ComprobantePagoLetraPdf;
 import com.Inmobiliaria.demo.util.BoletaElectronicaPdf;
+import com.Inmobiliaria.demo.util.DescripcionLotesUtil;
 import com.Inmobiliaria.demo.util.NumeroALetras;
 
 import jakarta.validation.Valid;
@@ -273,26 +274,12 @@ public class PagoLetraController {
 
         LetraCambio letraRef = pagos.get(0).getLetra();
         var contrato = letraRef.getContrato();
-        String nombrePrograma = "";
-        if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-            var lote = contrato.getLotes().iterator().next().getLote();
-            if (lote != null && lote.getPrograma() != null) {
-                nombrePrograma = lote.getPrograma().getNombrePrograma();
-            }
-        }
 
         if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
-            String mz = contrato.getLotes() != null && !contrato.getLotes().isEmpty()
-                    ? contrato.getLotes().iterator().next().getLote().getManzana() : "";
-            String lt = contrato.getLotes() != null && !contrato.getLotes().isEmpty()
-                    ? contrato.getLotes().iterator().next().getLote().getNumeroLote() : "";
-            return "Pago de " + numeros.size() + " letras de la Mz. " + mz + " Lt. " + lt
-                + " del Programa: " + nombrePrograma.toUpperCase();
+            return DescripcionLotesUtil.descripcionCombinadaMerruic(contrato, numeros.size());
         }
 
-        return "LETRA " + letrasStr
-            + " POR LA COMPRA DE UN LOTE DE TERRENO RUSTICO PROGRAMA DE VIV. "
-            + (nombrePrograma != null ? nombrePrograma.toUpperCase() : "");
+        return DescripcionLotesUtil.descripcionIvanConLetras(contrato, "LETRA " + letrasStr);
     }
 
     // ── Helpers de boleta electrónica ─────────────────────────────────────────
@@ -341,23 +328,10 @@ public class PagoLetraController {
         if (numeroLetra != null && numeroLetra.contains("/")) {
             numeroLetra = numeroLetra.substring(0, numeroLetra.indexOf("/"));
         }
-        String nombrePrograma = "";
-        if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-            var lote = contrato.getLotes().iterator().next().getLote();
-            if (lote != null && lote.getPrograma() != null) {
-                nombrePrograma = lote.getPrograma().getNombrePrograma();
-            }
-        }
         if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
-            String mz = contrato.getLotes() != null && !contrato.getLotes().isEmpty()
-                    ? contrato.getLotes().iterator().next().getLote().getManzana() : "";
-            String lt = contrato.getLotes() != null && !contrato.getLotes().isEmpty()
-                    ? contrato.getLotes().iterator().next().getLote().getNumeroLote() : "";
-            return "Pago de letra Mz. " + mz + " Lt. " + lt + " del Programa: " + nombrePrograma.toUpperCase();
+            return DescripcionLotesUtil.descripcionBoletaMerruic(contrato);
         }
-        return "LETRA " + numeroLetra
-            + " POR LA COMPRA DE UN LOTE DE TERRENO RUSTICO PROGRAMA DE VIV. "
-            + (nombrePrograma != null ? nombrePrograma.toUpperCase() : "");
+        return DescripcionLotesUtil.descripcionBoletaIvan(contrato, numeroLetra);
     }
 
     private ResponseEntity<byte[]> generarRespuestaBoleta(

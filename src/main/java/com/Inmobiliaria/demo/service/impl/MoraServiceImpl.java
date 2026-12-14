@@ -28,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import com.Inmobiliaria.demo.util.DescripcionLotesUtil;
 import com.Inmobiliaria.demo.util.FechasUtil;
 import com.Inmobiliaria.demo.util.MedioPagoUtil;
 import java.time.DayOfWeek;
@@ -883,25 +884,10 @@ public class MoraServiceImpl implements MoraService {
         }
 
         Contrato contrato = moras.get(0).getLetra().getContrato();
-        String nombrePrograma = "";
-        String mz = "";
-        String lt = "";
-        if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-            ContratoLote cl = contrato.getLotes().iterator().next();
-            if (cl.getLote() != null) {
-                mz = cl.getLote().getManzana();
-                lt = cl.getLote().getNumeroLote();
-                if (cl.getLote().getPrograma() != null)
-                    nombrePrograma = cl.getLote().getPrograma().getNombrePrograma();
-            }
-        }
-
         if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
-            return "Pago de mora de " + numsLimpios.size() + " letras de la Mz. " + mz
-                    + " Lt. " + lt + " del Programa: " + nombrePrograma.toUpperCase();
+            return DescripcionLotesUtil.descripcionCombinadaMoraMerruic(contrato, numsLimpios.size());
         }
-        return letrasStr + " POR LA COMPRA DE UN LOTE DE TERRENO RUSTICO PROGRAMA DE VIV. "
-                + nombrePrograma.toUpperCase();
+        return DescripcionLotesUtil.descripcionIvanConLetras(contrato, letrasStr);
     }
 
     private void cancelarMoraExistenteSiHay(Integer idLetra) {
@@ -935,17 +921,14 @@ public class MoraServiceImpl implements MoraService {
 
             String detalle = "Mora de letra N\u00B0 " + numLetra + " - " + mora.getDiasMora() + " d\u00EDas de atraso";
 
-            String loteInfo = "";
-            if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-                var lote = contrato.getLotes().iterator().next().getLote();
-                if (lote != null) {
-                    loteInfo = " Mz. " + lote.getManzana() + " Lt. " + lote.getNumeroLote();
-                    if (lote.getPrograma() != null) {
-                        loteInfo += " del Programa: " + lote.getPrograma().getNombrePrograma();
-                    }
+            String lotes = DescripcionLotesUtil.describirLotes(contrato);
+            if (!lotes.isBlank()) {
+                detalle += " " + lotes;
+                String programas = DescripcionLotesUtil.describirProgramas(contrato);
+                if (!programas.isBlank()) {
+                    detalle += " del Programa: " + programas;
                 }
             }
-            detalle += loteInfo;
 
             String medioPago = pago.getMedioPago() != null ? pago.getMedioPago().name() : "-";
             notificacionAdminEmailService.notificarPagoMora(detalle, clienteNombre, pago.getImportePagado(), moneda, medioPago,

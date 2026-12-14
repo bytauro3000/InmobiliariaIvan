@@ -189,6 +189,13 @@ public interface ContratoRepository extends JpaRepository<Contrato, Integer> {
     List<Contrato> findAllByIdConClientes(@Param("ids") Collection<Integer> ids);
 
     @Query("SELECT DISTINCT c FROM Contrato c " +
+           "LEFT JOIN FETCH c.lotes cl " +
+           "LEFT JOIN FETCH cl.lote l " +
+           "LEFT JOIN FETCH l.programa " +
+           "WHERE c.idContrato IN :ids")
+    List<Contrato> findAllByIdConLotes(@Param("ids") Collection<Integer> ids);
+
+    @Query("SELECT DISTINCT c FROM Contrato c " +
            "LEFT JOIN FETCH c.clientes cc " +
            "LEFT JOIN FETCH cc.cliente " +
            "ORDER BY c.idContrato DESC")

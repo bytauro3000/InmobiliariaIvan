@@ -628,12 +628,7 @@ public class SunatApiSunatClient {
         if (contrato.getLotes() == null || contrato.getLotes().isEmpty()) {
             return descripcionDetalle;
         }
-        ContratoLote primerLote = contrato.getLotes().iterator().next();
-        String mz = primerLote.getLote() != null ? primerLote.getLote().getManzana() : "";
-        String lt = primerLote.getLote() != null ? primerLote.getLote().getNumeroLote() : "";
-        String nombrePrograma = (primerLote.getLote() != null && primerLote.getLote().getPrograma() != null)
-                ? primerLote.getLote().getPrograma().getNombrePrograma() : "";
-        return "Pago de letra Mz. " + mz + " Lt. " + lt + " del Programa: " + nombrePrograma.toUpperCase();
+        return com.Inmobiliaria.demo.util.DescripcionLotesUtil.descripcionBoletaMerruic(contrato);
     }
 
     private String mapTipoDocumento(TipoCliente tipoCliente) {

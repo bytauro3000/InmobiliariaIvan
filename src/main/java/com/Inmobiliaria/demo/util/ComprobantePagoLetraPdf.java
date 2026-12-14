@@ -323,10 +323,9 @@ public class ComprobantePagoLetraPdf {
 
             String loteInfo = "-";
             if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-                ContratoLote cl = contrato.getLotes().iterator().next();
-                loteInfo = "Mz. " + cl.getLote().getManzana()
-                        + " Lt. " + cl.getLote().getNumeroLote()
-                        + " - " + cl.getLote().getPrograma().getNombrePrograma();
+                String lotes = DescripcionLotesUtil.describirLotes(contrato);
+                String programas = DescripcionLotesUtil.describirProgramas(contrato);
+                loteInfo = lotes + (programas.isBlank() ? "" : " - " + programas);
             }
 
             String importeTexto = letra.getImporteLetras() != null ? letra.getImporteLetras() : "-";
@@ -591,10 +590,9 @@ public class ComprobantePagoLetraPdf {
 
         String loteInfo = "-";
         if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-            ContratoLote cl = contrato.getLotes().iterator().next();
-            loteInfo = "Mz. " + cl.getLote().getManzana()
-                    + " Lt. " + cl.getLote().getNumeroLote()
-                    + " - " + cl.getLote().getPrograma().getNombrePrograma();
+            String lotes = DescripcionLotesUtil.describirLotes(contrato);
+            String programas = DescripcionLotesUtil.describirProgramas(contrato);
+            loteInfo = lotes + (programas.isBlank() ? "" : " - " + programas);
         }
         String concepto = "Pago de las Letras " + letrasStr + " de " + totalLetras
                 + " Letras  -  Contrato N\u00b0 " + contrato.getIdContrato() + "  -  " + loteInfo;

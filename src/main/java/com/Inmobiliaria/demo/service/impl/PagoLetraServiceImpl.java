@@ -15,6 +15,7 @@ import com.Inmobiliaria.demo.service.ComprobanteService;
 import com.Inmobiliaria.demo.service.EmpresaService;
 import com.Inmobiliaria.demo.service.PagoLetraService;
 import com.Inmobiliaria.demo.service.SunatEnvioService;
+import com.Inmobiliaria.demo.util.DescripcionLotesUtil;
 import com.Inmobiliaria.demo.util.FechasUtil;
 import com.Inmobiliaria.demo.util.MedioPagoUtil;
 
@@ -505,17 +506,14 @@ public class PagoLetraServiceImpl implements PagoLetraService {
 
             String detalle = "Pago de letra N\u00B0 " + numLetra;
 
-            String loteInfo = "";
-            if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-                var lote = contrato.getLotes().iterator().next().getLote();
-                if (lote != null) {
-                    loteInfo = " Mz. " + lote.getManzana() + " Lt. " + lote.getNumeroLote();
-                    if (lote.getPrograma() != null) {
-                        loteInfo += " del Programa: " + lote.getPrograma().getNombrePrograma();
-                    }
+            String lotes = DescripcionLotesUtil.describirLotes(contrato);
+            if (!lotes.isBlank()) {
+                detalle += " " + lotes;
+                String programas = DescripcionLotesUtil.describirProgramas(contrato);
+                if (!programas.isBlank()) {
+                    detalle += " del Programa: " + programas;
                 }
             }
-            detalle += loteInfo;
 
             String medioPago = pago.getMedioPago() != null ? pago.getMedioPago().name() : "-";
             notificacionAdminEmailService.notificarPagoLetra(detalle, clienteNombre, pago.getImportePagado(), moneda, medioPago,
@@ -668,23 +666,11 @@ public class PagoLetraServiceImpl implements PagoLetraService {
                     numeroLetra = numeroLetra.substring(0, numeroLetra.indexOf("/"));
                 }
                 
-                String nombrePrograma = "";
-                if (letra.getContrato().getLotes() != null && !letra.getContrato().getLotes().isEmpty()) {
-                    ContratoLote primerLote = letra.getContrato().getLotes().iterator().next();
-                    if (primerLote.getLote() != null && primerLote.getLote().getPrograma() != null) {
-                        nombrePrograma = primerLote.getLote().getPrograma().getNombrePrograma();
-                    }
-                }
-                
                 String descripcion;
                 if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
-                    String mz = letra.getContrato().getLotes() != null && !letra.getContrato().getLotes().isEmpty()
-                            ? letra.getContrato().getLotes().iterator().next().getLote().getManzana() : "";
-                    String lt = letra.getContrato().getLotes() != null && !letra.getContrato().getLotes().isEmpty()
-                            ? letra.getContrato().getLotes().iterator().next().getLote().getNumeroLote() : "";
-                    descripcion = "Pago de letra Mz. " + mz + " Lt. " + lt + " del Programa: " + nombrePrograma.toUpperCase();
+                    descripcion = DescripcionLotesUtil.descripcionBoletaMerruic(letra.getContrato());
                 } else {
-                    descripcion = "LETRA " + numeroLetra + " POR LA COMPRA DE UN LOTE DE TERRENO RUSTICO PROGRAMA DE VIV. " + nombrePrograma.toUpperCase();
+                    descripcion = DescripcionLotesUtil.descripcionBoletaIvan(letra.getContrato(), numeroLetra);
                 }
                 comprobante.setDescripcion(descripcion);
                 sunatRespuesta = sunatEnvioService.enviarBoleta(
@@ -981,22 +967,13 @@ public class PagoLetraServiceImpl implements PagoLetraService {
                 sb.append(" Y ").append(numsLimpios.get(numsLimpios.size() - 1));
                 letrasStr = sb.toString();
             }
-            String nombrePrograma = "";
-            if (letraEjemplo.getContrato().getLotes() != null && !letraEjemplo.getContrato().getLotes().isEmpty()) {
-                ContratoLote primerLote = letraEjemplo.getContrato().getLotes().iterator().next();
-                if (primerLote.getLote() != null && primerLote.getLote().getPrograma() != null) {
-                    nombrePrograma = primerLote.getLote().getPrograma().getNombrePrograma();
-                }
-            }
             String descripcion;
             if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
-                String mz = letraEjemplo.getContrato().getLotes() != null && !letraEjemplo.getContrato().getLotes().isEmpty()
-                        ? letraEjemplo.getContrato().getLotes().iterator().next().getLote().getManzana() : "";
-                String lt = letraEjemplo.getContrato().getLotes() != null && !letraEjemplo.getContrato().getLotes().isEmpty()
-                        ? letraEjemplo.getContrato().getLotes().iterator().next().getLote().getNumeroLote() : "";
-                descripcion = "Pago de " + numsLimpios.size() + " letras de la Mz. " + mz + " Lt. " + lt + " del Programa: " + nombrePrograma.toUpperCase();
+                descripcion = DescripcionLotesUtil.descripcionCombinadaMerruic(
+                        letraEjemplo.getContrato(), numsLimpios.size());
             } else {
-                descripcion = letrasStr + " POR LA COMPRA DE UN LOTE DE TERRENO RUSTICO PROGRAMA DE VIV. " + nombrePrograma.toUpperCase();
+                descripcion = DescripcionLotesUtil.descripcionIvanConLetras(
+                        letraEjemplo.getContrato(), letrasStr);
             }
             comprobanteCompartido.setDescripcion(descripcion);
 

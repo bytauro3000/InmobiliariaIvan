@@ -9,11 +9,13 @@ import com.Inmobiliaria.demo.entity.PagoInicial;
 import com.Inmobiliaria.demo.entity.PagoInscripcionComprobante;
 import com.Inmobiliaria.demo.entity.PagoLetras;
 import com.Inmobiliaria.demo.entity.PagoMora;
+import com.Inmobiliaria.demo.repository.ContratoRepository;
 import com.Inmobiliaria.demo.repository.PagoInicialRepository;
 import com.Inmobiliaria.demo.repository.PagoInscripcionComprobanteRepository;
 import com.Inmobiliaria.demo.repository.PagoLetraRepository;
 import com.Inmobiliaria.demo.repository.PagoMoraRepository;
 import com.Inmobiliaria.demo.service.ReporteIngresosService;
+import com.Inmobiliaria.demo.util.DescripcionLotesUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -36,6 +40,7 @@ public class ReporteIngresosServiceImpl implements ReporteIngresosService {
     private final PagoMoraRepository                pagoMoraRepository;
     private final PagoInicialRepository              pagoInicialRepository;
     private final PagoInscripcionComprobanteRepository pagoInscripcionComprobanteRepository;
+    private final ContratoRepository                 contratoRepository;
 
     // ─────────────────────────────────────────────────────────────────────────
     // MÉTODO PRINCIPAL
@@ -49,6 +54,7 @@ public class ReporteIngresosServiceImpl implements ReporteIngresosService {
 
         // ① ── Pagos de Letras ─────────────────────────────────────────────────
         List<PagoLetras> pagosLetras = pagoLetraRepository.findByFechaPagoBetween(desde, hasta);
+        Map<Integer, Contrato> contratosConLotes = cargarContratosConLotes(pagosLetras);
         for (PagoLetras p : pagosLetras) {
             detalle.add(ResumenIngresoItemDTO.builder()
                     .tipoIngreso("LETRA")
@@ -68,7 +74,7 @@ public class ReporteIngresosServiceImpl implements ReporteIngresosService {
                     .nombreCliente(resolverNombreCliente(
                             p.getLetra() != null && p.getLetra().getContrato() != null
                                     ? p.getLetra().getContrato().getClientes() : null))
-                    .observaciones(p.getObservaciones())
+                    .observaciones(resolverObservacionLetra(p, contratosConLotes))
                     .anulado(Boolean.TRUE.equals(p.getAnulado()))
                     .fechaOperacion(p.getFechaOperacion() != null ? p.getFechaOperacion().toLocalDate() : null)
                     .build());
@@ -226,6 +232,55 @@ public class ReporteIngresosServiceImpl implements ReporteIngresosService {
         }
 
         return items;
+    }
+
+    private Map<Integer, Contrato> cargarContratosConLotes(List<PagoLetras> pagos) {
+        List<Integer> ids = pagos.stream()
+                .map(p -> p.getLetra() != null && p.getLetra().getContrato() != null
+                        ? p.getLetra().getContrato().getIdContrato() : null)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        return contratoRepository.findAllByIdConLotes(ids).stream()
+                .collect(Collectors.toMap(Contrato::getIdContrato, c -> c, (a, b) -> a));
+    }
+
+    /**
+     * Para pagos de letra, si la observación es la autogenerada ("Pago de letra...")
+     * se reconstruye con TODOS los lotes del contrato. Si el usuario escribió una
+     * observación distinta, se respeta.
+     */
+    private String resolverObservacionLetra(PagoLetras pago,
+                                             Map<Integer, Contrato> contratosConLotes) {
+        String observaciones = pago.getObservaciones();
+        boolean autoGenerada = observaciones == null
+                || observaciones.isBlank()
+                || observaciones.startsWith("Pago de letra");
+
+        if (!autoGenerada) {
+            return observaciones;
+        }
+
+        Contrato contrato = null;
+        if (pago.getLetra() != null && pago.getLetra().getContrato() != null) {
+            contrato = contratosConLotes.get(pago.getLetra().getContrato().getIdContrato());
+            if (contrato == null) {
+                contrato = pago.getLetra().getContrato();
+            }
+        }
+
+        if (contrato == null) {
+            return observaciones;
+        }
+
+        return DescripcionLotesUtil.descripcionObservacion(
+                contrato,
+                pago.getLetra() != null ? pago.getLetra().getNumeroLetra() : null);
     }
 
     /**

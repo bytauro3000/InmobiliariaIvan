@@ -116,10 +116,9 @@ public class ComprobanteInscripcionPdf {
 
             String loteInfo = "-";
             if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-                ContratoLote cl = contrato.getLotes().iterator().next();
-                loteInfo = "Mz. " + cl.getLote().getManzana()
-                        + " Lt. " + cl.getLote().getNumeroLote()
-                        + " - " + cl.getLote().getPrograma().getNombrePrograma();
+                String lotes = DescripcionLotesUtil.describirLotes(contrato);
+                String programas = DescripcionLotesUtil.describirProgramas(contrato);
+                loteInfo = lotes + (programas.isBlank() ? "" : " - " + programas);
             }
 
             String usuarioRegistro = "-";

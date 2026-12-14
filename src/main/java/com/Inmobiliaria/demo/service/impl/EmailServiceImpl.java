@@ -9,6 +9,7 @@ import com.Inmobiliaria.demo.service.EmailService;
 import com.Inmobiliaria.demo.util.BoletaElectronicaPdf;
 import com.Inmobiliaria.demo.util.ComprobantePagoLetraPdf;
 import com.Inmobiliaria.demo.service.EmpresaService;
+import com.Inmobiliaria.demo.util.DescripcionLotesUtil;
 import com.Inmobiliaria.demo.util.NumeroALetras;
 import java.math.BigDecimal;
 import java.util.List;
@@ -165,32 +166,18 @@ public class EmailServiceImpl implements EmailService {
             numeroLetra = numeroLetra.substring(0, numeroLetra.indexOf("/"));
         }
 
-        String nombrePrograma = "";
-        if (contrato.getLotes() != null && !contrato.getLotes().isEmpty()) {
-            var lote = contrato.getLotes().iterator().next().getLote();
-            if (lote != null && lote.getPrograma() != null) {
-                nombrePrograma = lote.getPrograma().getNombrePrograma();
-            }
-        }
-
         String descripcion;
         String observacion = null;
         boolean esMerruic = "20552273223".equals(empresaService.obtenerActiva().getRuc());
         if (esMerruic) {
-            String mz = contrato.getLotes() != null && !contrato.getLotes().isEmpty()
-                    ? contrato.getLotes().iterator().next().getLote().getManzana() : "";
-            String lt = contrato.getLotes() != null && !contrato.getLotes().isEmpty()
-                    ? contrato.getLotes().iterator().next().getLote().getNumeroLote() : "";
-            descripcion = "Pago de letra Mz. " + mz + " Lt. " + lt + " del Programa: " + nombrePrograma.toUpperCase();
+            descripcion = DescripcionLotesUtil.descripcionBoletaMerruic(contrato);
             if (numeroOperacion != null && !numeroOperacion.isBlank()) {
                 observacion = "NRO OPERACION: " + numeroOperacion;
             } else {
                 observacion = "OPERACION INAFECTA - VENTA DE TERRENO";
             }
         } else {
-            descripcion = "LETRA " + numeroLetra
-                + " POR LA COMPRA DE UN LOTE DE TERRENO RUSTICO PROGRAMA DE VIV. "
-                + (nombrePrograma != null ? nombrePrograma.toUpperCase() : "");
+            descripcion = DescripcionLotesUtil.descripcionBoletaIvan(contrato, numeroLetra);
         }
 
         String clienteNombre = "";

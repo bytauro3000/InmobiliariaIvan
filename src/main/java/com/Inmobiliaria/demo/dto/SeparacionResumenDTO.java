@@ -33,5 +33,6 @@ public class SeparacionResumenDTO {
     public static class LoteDetalleDTO {
         private String manzana;
         private String numeroLote;
+        private String nombrePrograma;
     }
 }
