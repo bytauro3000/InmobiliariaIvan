@@ -41,6 +41,13 @@ public class LetraCambioPdfVMA {
     // Unidad: puntos PDF (1 pt = 1/72 in ≈ 0.353 mm).
     private static final float CONTENT_Y_SHIFT_PT = 3f;
 
+    // ── Ajustes de posicion VMA (expresados en puntos PDF) ───────────────────
+    private static final float PT_TO_MM = 25.4f / 72f;
+    private static final float X_SHIFT_MM = 10f * PT_TO_MM;
+    private static final float ROW1_DY_MM = -2f * PT_TO_MM;
+    private static final float ROW2_DY_MM = 3f * PT_TO_MM;
+    private static final float ROW3_DY_MM = 3f * PT_TO_MM;
+
     // ── Formateador de fechas: LocalDate → "dd/MM/yyyy" ───────────────────────
     // Igual que el frontend: `${dia}/${mes}/${anio}`
     private static final DateTimeFormatter DATE_FMT =
@@ -104,63 +111,55 @@ public class LetraCambioPdfVMA {
 
                 // ── FILA 1 ────────────────────────────────────────────────────
 
+                // FILA 1: subir 2 pt y desplazar 10 pt a la derecha
                 // Número de letra
-                // frontend → doc.text(reporte.numeroLetra, 50, 22)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getNumeroLetra(),
-                        46, 22);
+                        46 + X_SHIFT_MM, 22 + ROW1_DY_MM);
 
                 // Distrito (posicion intercambiada con Fecha de Giro para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getDistritoNombre(),
-                        99, 23);
+                        99 + X_SHIFT_MM, 23 + ROW1_DY_MM);
 
                 // Fecha de Giro (posicion intercambiada con Distrito para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         formatearFecha(reporte.getFechaGiro()),
-                        127, 22);
+                        127 + X_SHIFT_MM, 22 + ROW1_DY_MM);
 
                 // Fecha de Vencimiento
-                // frontend → doc.text(formatearFechaVista(reporte.fechaVencimiento), 155, 24)
                 escribir(canvas, fontBold, FONT_SIZE,
                         formatearFecha(reporte.getFechaVencimiento()),
-                        153, 23);
+                        153 + X_SHIFT_MM, 23 + ROW1_DY_MM);
 
                 // Importe
-                // frontend → doc.text(`${símbolo} ${importeFormateado}`, 182, 22)
                 escribir(canvas, fontBold, FONT_SIZE,
                         simboloMoneda + formatearImporte(reporte.getImporte()),
-                        180, 22);
+                        180 + X_SHIFT_MM, 22 + ROW1_DY_MM);
 
                 // ── FILA 2 ────────────────────────────────────────────────────
-
+                // Fila 2: bajar 3 pt y desplazar 10 pt a la derecha
                 // Importe en letras
-                // frontend → doc.text(reporte.importeLetras, 43, 38)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getImporteLetras(),
-                        43, 38);
+                        43 + X_SHIFT_MM, 38 + ROW2_DY_MM);
 
                 // ── FILA 3 ────────────────────────────────────────────────────
-
+                // Fila 3: bajar 3 pt y desplazar 10 pt a la derecha
                 // Cliente 1 (nombre + apellidos)
-                // frontend:
-                //   const cliente1Info = cliente1Apellidos
-                //     ? cliente1Nombre + ' ' + cliente1Apellidos
-                //     : cliente1Nombre;
-                //   doc.text(cliente1Info, 54, 49)
                 if (reporte.getCliente1Nombre() != null) {
                     String cliente1 = reporte.getCliente1Nombre();
                     if (reporte.getCliente1Apellidos() != null
                             && !reporte.getCliente1Apellidos().isBlank()) {
                         cliente1 += " " + reporte.getCliente1Apellidos();
                     }
-                    escribir(canvas, fontBold, FONT_SIZE, cliente1, 54, 49);
+                    escribir(canvas, fontBold, FONT_SIZE, cliente1,
+                            54 + X_SHIFT_MM, 49 + ROW3_DY_MM);
                 }
 
                 // ── FILA 4 ────────────────────────────────────────────────────
-
+                // Fila 4: desplazar 10 pt a la derecha
                 // Cliente 2 con DNI/RUC (solo si existe)
-                // frontend → doc.text(cliente2Info + ' DNI/RUC: ' + numDoc, 44, 53)
                 if (reporte.getCliente2Nombre() != null
                         && !reporte.getCliente2Nombre().isBlank()) {
                     String cliente2 = reporte.getCliente2Nombre();
@@ -169,32 +168,30 @@ public class LetraCambioPdfVMA {
                         cliente2 += " " + reporte.getCliente2Apellidos();
                     }
                     cliente2 += " DNI/RUC:" + reporte.getCliente2NumDocumento();
-                    escribir(canvas, fontBold, FONT_SIZE, cliente2, 44, 53);
+                    escribir(canvas, fontBold, FONT_SIZE, cliente2,
+                            44 + X_SHIFT_MM, 53);
                 }
 
                 // ── FILA 5 ────────────────────────────────────────────────────
-
+                // Fila 5: desplazar 10 pt a la derecha
                 // Dirección cliente 1
-                // frontend → doc.text(reporte.cliente1Direccion, 52, 58)
                 if (reporte.getCliente1Direccion() != null) {
                     escribir(canvas, fontBold, FONT_SIZE,
                             reporte.getCliente1Direccion(),
-                            52,58);
+                            52 + X_SHIFT_MM, 58);
                 }
 
                 // ── FILA 6 ────────────────────────────────────────────────────
-
+                // Fila 6: desplazar 10 pt a la derecha
                 // DNI cliente 1
-                // frontend → doc.text(reporte.cliente1NumDocumento, 50, 64)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getCliente1NumDocumento(),
-                        50, 64);
+                        50 + X_SHIFT_MM, 64);
 
                 // Distrito cliente 1
-                // frontend → doc.text(`distrito: ${reporte.cliente1Distrito}`, 88, 62)
                 escribir(canvas, fontBold, FONT_SIZE,
                         "distrito:" + reporte.getCliente1Distrito(),
-                        88, 62);
+                        88 + X_SHIFT_MM, 62);
 
                 canvas.release();
             }
