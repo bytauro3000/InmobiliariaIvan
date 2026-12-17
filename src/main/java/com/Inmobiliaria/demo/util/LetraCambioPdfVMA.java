@@ -110,16 +110,14 @@ public class LetraCambioPdfVMA {
                         reporte.getNumeroLetra(),
                         46, 22);
 
-                // Fecha de Giro
-                // frontend → doc.text(formatearFechaVista(reporte.fechaGiro), 99, 24)
-                escribir(canvas, fontBold, FONT_SIZE,
-                        formatearFecha(reporte.getFechaGiro()),
-                        99, 23);
-
-                // Distrito
-                // frontend → doc.text(reporte.distritoNombre, 129, 22)
+                // Distrito (posicion intercambiada con Fecha de Giro para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getDistritoNombre(),
+                        99, 23);
+
+                // Fecha de Giro (posicion intercambiada con Distrito para VMA)
+                escribir(canvas, fontBold, FONT_SIZE,
+                        formatearFecha(reporte.getFechaGiro()),
                         127, 22);
 
                 // Fecha de Vencimiento
