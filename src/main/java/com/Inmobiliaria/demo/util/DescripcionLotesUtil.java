@@ -65,6 +65,46 @@ public final class DescripcionLotesUtil {
         return String.join(" / ", programas);
     }
 
+    /** Formato VMA para la boleta: "Pago de letra Mz. A Lt. 04 - Proyecto: Programa de Vivienda Los Aries" */
+    public static String descripcionBoletaVma(Contrato contrato) {
+        String lotes = describirLotes(contrato);
+        String sufijo = sufijoProyectoVma(describirProgramas(contrato));
+        if (lotes.isBlank()) {
+            return "Pago de letra" + sufijo;
+        }
+        return "Pago de letra " + lotes + sufijo;
+    }
+
+    /** Formato VMA para boleta de varias letras: "Pago de 3 letras de la Mz. ... - Proyecto: X" */
+    public static String descripcionCombinadaVma(Contrato contrato, int cantidadLetras) {
+        String lotes = describirLotes(contrato);
+        String sufijo = sufijoProyectoVma(describirProgramas(contrato));
+        if (lotes.isBlank()) {
+            return "Pago de " + cantidadLetras + " letras" + sufijo;
+        }
+        return "Pago de " + cantidadLetras + " letras de la " + lotes + sufijo;
+    }
+
+    /** Formato VMA para boleta de mora: "Pago de mora Mz. A Lt. 04 - Proyecto: X" */
+    public static String descripcionMoraVma(Contrato contrato) {
+        String lotes = describirLotes(contrato);
+        String sufijo = sufijoProyectoVma(describirProgramas(contrato));
+        if (lotes.isBlank()) {
+            return "Pago de mora" + sufijo;
+        }
+        return "Pago de mora " + lotes + sufijo;
+    }
+
+    /** Formato VMA para boleta de mora de varias letras: "Pago de mora de 3 letras de la Mz. ... - Proyecto: X" */
+    public static String descripcionCombinadaMoraVma(Contrato contrato, int cantidadLetras) {
+        String lotes = describirLotes(contrato);
+        String sufijo = sufijoProyectoVma(describirProgramas(contrato));
+        if (lotes.isBlank()) {
+            return "Pago de mora de " + cantidadLetras + " letras" + sufijo;
+        }
+        return "Pago de mora de " + cantidadLetras + " letras de la " + lotes + sufijo;
+    }
+
     /** Formato Merruic para la boleta: "Pago de letra Mz. A Lt. 04 y Mz. A Lt. 05 del Programa: X" */
     public static String descripcionBoletaMerruic(Contrato contrato) {
         String lotes = describirLotes(contrato);
@@ -144,6 +184,12 @@ public final class DescripcionLotesUtil {
         return programas == null || programas.isBlank()
                 ? ""
                 : " del Programa: " + programas.toUpperCase();
+    }
+
+    private static String sufijoProyectoVma(String programas) {
+        return programas == null || programas.isBlank()
+                ? ""
+                : " - Proyecto: " + programas;
     }
 
     private static String unirNatural(List<String> partes) {

@@ -31,6 +31,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import com.Inmobiliaria.demo.dto.*;
 import com.Inmobiliaria.demo.dto.TransferenciaResponseDTO;
 import com.Inmobiliaria.demo.entity.*;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.EstadoLetra;
 import com.Inmobiliaria.demo.enums.EstadoLote;
 import com.Inmobiliaria.demo.enums.EstadoContrato;
@@ -784,8 +785,9 @@ public class ContratoServiceImpl implements ContratoService {
                 : "";
         String nombreProgUp = (nombrePrograma != null) ? nombrePrograma.toUpperCase() : "";
 
-        String rucActivo = empresaService.obtenerActiva().getRuc();
-        boolean esMerruic = "20552273223".equals(rucActivo);
+        EmpresaMarca marcaActiva = EmpresaMarca.resolver(empresaService.obtenerActiva());
+        boolean esMerruic = marcaActiva == EmpresaMarca.MERRUIC;
+        boolean esVma = marcaActiva == EmpresaMarca.VMA;
         boolean esFinanciado = dto.getTipoContrato() == com.Inmobiliaria.demo.enums.TipoContrato.FINANCIADO
                 || (dto.getLetras() != null && !dto.getLetras().isEmpty());
 
@@ -795,7 +797,7 @@ public class ContratoServiceImpl implements ContratoService {
                 : null;
 
         // Plantilla FLORIDA (cualquier RUC): FINANCIADO o CONTADO + programas Florida
-        boolean esFlorida = idPrograma != null
+        boolean esFlorida = !esVma && idPrograma != null
                 && (idPrograma == 4 || idPrograma == 30006 || idPrograma == 60006);
         if (esFlorida && esFinanciado) {
             return ContratoFloridaPdf.generarContratoFlorida(dto, primeraLetra);
@@ -819,6 +821,12 @@ public class ContratoServiceImpl implements ContratoService {
         // Plantilla PALMAS DE MALLORCA (MERRUIC): solo FINANCIADO + programa PALMAS DE MALLORCA
         if (esMerruic && esFinanciado && nombreProgUp.contains("PALMAS DE MALLORCA")) {
             return ContratoPalmasDeMallorcaPdfMerruic.generarContratoPalmasDeMallorca(dto, primeraLetra);
+        }
+        // Plantilla VMA (pendiente de plantillas legales): proyecto Programa de Vivienda Los Aries
+        if (esVma && nombreProgUp.contains("LOS ARIES")) {
+            throw new NegocioException(
+                    "La plantilla de contrato VMA para el proyecto \"" + nombrePrograma
+                    + "\" aún no está registrada. Por favor, comuníquese con su proveedor.");
         }
         // No existe plantilla para este programa / tipo de contrato
         throw new NegocioException(

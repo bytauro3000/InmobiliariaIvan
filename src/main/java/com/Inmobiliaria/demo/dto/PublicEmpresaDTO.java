@@ -9,6 +9,7 @@ public class PublicEmpresaDTO {
     private String nombreLegal;
     private String nombreComercial;
     private String ruc;
+    private String marca;
     private String direccion;
     private String telefono;
     private String celular;
@@ -16,4 +17,8 @@ public class PublicEmpresaDTO {
     private String logoUrl;
     private String logoSmallUrl;
     private String paginaWeb;
+    private String ubigeo;
+    private String distrito;
+    private String provincia;
+    private String departamento;
 }

@@ -83,3 +83,21 @@ jobs:
             cd /opt/merruic
             docker compose pull
             docker compose up -d
+
+  # ── DESPLIEGUE EN HETZNER (monolito VMA) ──
+  # Comparte host, red vma-net y MySQL vma-db. Corre en /opt/vma.
+  deploy-hetzner-vma:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Desplegar VMA en Hetzner (SSH)
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HETZNER_HOST }}
+          username: ${{ secrets.HETZNER_USER }}
+          key: ${{ secrets.HETZNER_SSH_KEY }}
+          script: |
+            cd /opt/vma
+            docker compose pull vma-backend
+            docker compose up -d vma-backend

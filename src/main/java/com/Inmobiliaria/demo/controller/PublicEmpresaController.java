@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.Inmobiliaria.demo.dto.PublicEmpresaDTO;
 import com.Inmobiliaria.demo.entity.Empresa;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.service.EmpresaService;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class PublicEmpresaController {
         dto.setNombreLegal(e.getNombreLegal());
         dto.setNombreComercial(e.getNombreComercial());
         dto.setRuc(e.getRuc());
+        dto.setMarca(EmpresaMarca.resolver(e).name());
         dto.setDireccion(e.getDireccion());
         dto.setTelefono(e.getTelefono());
         dto.setCelular(e.getCelular());
@@ -33,6 +35,10 @@ public class PublicEmpresaController {
         dto.setLogoUrl(e.getLogoUrl());
         dto.setLogoSmallUrl(e.getLogoSmallUrl());
         dto.setPaginaWeb(e.getPaginaWeb());
+        dto.setUbigeo(e.getUbigeo());
+        dto.setDistrito(e.getDistrito());
+        dto.setProvincia(e.getProvincia());
+        dto.setDepartamento(e.getDepartamento());
 
         return ResponseEntity.ok(dto);
     }

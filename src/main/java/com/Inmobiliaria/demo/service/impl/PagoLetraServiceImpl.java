@@ -667,8 +667,11 @@ public class PagoLetraServiceImpl implements PagoLetraService {
                 }
                 
                 String descripcion;
-                if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
+                EmpresaMarca marca = EmpresaMarca.resolver(empresaService.obtenerActiva());
+                if (marca == EmpresaMarca.MERRUIC) {
                     descripcion = DescripcionLotesUtil.descripcionBoletaMerruic(letra.getContrato());
+                } else if (marca == EmpresaMarca.VMA) {
+                    descripcion = DescripcionLotesUtil.descripcionBoletaVma(letra.getContrato());
                 } else {
                     descripcion = DescripcionLotesUtil.descripcionBoletaIvan(letra.getContrato(), numeroLetra);
                 }
@@ -968,8 +971,12 @@ public class PagoLetraServiceImpl implements PagoLetraService {
                 letrasStr = sb.toString();
             }
             String descripcion;
-            if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
+            EmpresaMarca marcaMulti = EmpresaMarca.resolver(empresaService.obtenerActiva());
+            if (marcaMulti == EmpresaMarca.MERRUIC) {
                 descripcion = DescripcionLotesUtil.descripcionCombinadaMerruic(
+                        letraEjemplo.getContrato(), numsLimpios.size());
+            } else if (marcaMulti == EmpresaMarca.VMA) {
+                descripcion = DescripcionLotesUtil.descripcionCombinadaVma(
                         letraEjemplo.getContrato(), numsLimpios.size());
             } else {
                 descripcion = DescripcionLotesUtil.descripcionIvanConLetras(

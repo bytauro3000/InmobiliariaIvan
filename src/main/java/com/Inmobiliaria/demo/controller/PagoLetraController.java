@@ -11,6 +11,7 @@ import com.Inmobiliaria.demo.entity.LetraCambio;
 import com.Inmobiliaria.demo.entity.PagoLetras;
 import com.Inmobiliaria.demo.entity.Voucher;
 import com.Inmobiliaria.demo.enums.AccionAuditoria;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
 import com.Inmobiliaria.demo.exception.NegocioException;
 import com.Inmobiliaria.demo.repository.PagoLetraRepository;
@@ -275,8 +276,12 @@ public class PagoLetraController {
         LetraCambio letraRef = pagos.get(0).getLetra();
         var contrato = letraRef.getContrato();
 
-        if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
+        EmpresaMarca marca = EmpresaMarca.resolver(empresaService.obtenerActiva());
+        if (marca == EmpresaMarca.MERRUIC) {
             return DescripcionLotesUtil.descripcionCombinadaMerruic(contrato, numeros.size());
+        }
+        if (marca == EmpresaMarca.VMA) {
+            return DescripcionLotesUtil.descripcionCombinadaVma(contrato, numeros.size());
         }
 
         return DescripcionLotesUtil.descripcionIvanConLetras(contrato, "LETRA " + letrasStr);
@@ -292,7 +297,7 @@ public class PagoLetraController {
     }
 
     private String construirObservacionPdf(String numeroOperacion) {
-        if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
+        if (EmpresaMarca.resolver(empresaService.obtenerActiva()) == EmpresaMarca.MERRUIC) {
             if (numeroOperacion != null && !numeroOperacion.isBlank()) {
                 return "NRO OPERACION: " + numeroOperacion;
             }
@@ -328,8 +333,12 @@ public class PagoLetraController {
         if (numeroLetra != null && numeroLetra.contains("/")) {
             numeroLetra = numeroLetra.substring(0, numeroLetra.indexOf("/"));
         }
-        if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
+        EmpresaMarca marca = EmpresaMarca.resolver(empresaService.obtenerActiva());
+        if (marca == EmpresaMarca.MERRUIC) {
             return DescripcionLotesUtil.descripcionBoletaMerruic(contrato);
+        }
+        if (marca == EmpresaMarca.VMA) {
+            return DescripcionLotesUtil.descripcionBoletaVma(contrato);
         }
         return DescripcionLotesUtil.descripcionBoletaIvan(contrato, numeroLetra);
     }

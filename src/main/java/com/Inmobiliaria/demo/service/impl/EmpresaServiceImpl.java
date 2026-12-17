@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.Inmobiliaria.demo.entity.Empresa;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.TipoCalculoMora;
 import com.Inmobiliaria.demo.repository.EmpresaRepository;
 import com.Inmobiliaria.demo.service.EmpresaService;
@@ -48,6 +49,9 @@ public class EmpresaServiceImpl implements EmpresaService {
         if (empresa.getTipoCalculoMora() == null) {
             empresa.setTipoCalculoMora(TipoCalculoMora.PORCENTAJE_MAS_DIARIO);
         }
+        if (empresa.getMarca() == null) {
+            empresa.setMarca(EmpresaMarca.resolver(empresa));
+        }
         return empresaRepository.save(empresa);
     }
 
@@ -59,6 +63,7 @@ public class EmpresaServiceImpl implements EmpresaService {
         if (datos.getNombreLegal() != null) existente.setNombreLegal(datos.getNombreLegal());
         if (datos.getNombreComercial() != null) existente.setNombreComercial(datos.getNombreComercial());
         if (datos.getRuc() != null) existente.setRuc(datos.getRuc());
+        if (datos.getMarca() != null) existente.setMarca(datos.getMarca());
         if (datos.getDireccion() != null) existente.setDireccion(datos.getDireccion());
         if (datos.getTelefono() != null) existente.setTelefono(datos.getTelefono());
         if (datos.getCelular() != null) existente.setCelular(datos.getCelular());

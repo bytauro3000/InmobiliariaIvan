@@ -3,6 +3,7 @@ package com.Inmobiliaria.demo.service.impl;
 import com.Inmobiliaria.demo.entity.Comprobante;
 import com.Inmobiliaria.demo.entity.LetraCambio;
 import com.Inmobiliaria.demo.entity.PagoLetras;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.Moneda;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
 import com.Inmobiliaria.demo.service.EmailService;
@@ -168,14 +169,16 @@ public class EmailServiceImpl implements EmailService {
 
         String descripcion;
         String observacion = null;
-        boolean esMerruic = "20552273223".equals(empresaService.obtenerActiva().getRuc());
-        if (esMerruic) {
+        EmpresaMarca marca = EmpresaMarca.resolver(empresaService.obtenerActiva());
+        if (marca == EmpresaMarca.MERRUIC) {
             descripcion = DescripcionLotesUtil.descripcionBoletaMerruic(contrato);
             if (numeroOperacion != null && !numeroOperacion.isBlank()) {
                 observacion = "NRO OPERACION: " + numeroOperacion;
             } else {
                 observacion = "OPERACION INAFECTA - VENTA DE TERRENO";
             }
+        } else if (marca == EmpresaMarca.VMA) {
+            descripcion = DescripcionLotesUtil.descripcionBoletaVma(contrato);
         } else {
             descripcion = DescripcionLotesUtil.descripcionBoletaIvan(contrato, numeroLetra);
         }

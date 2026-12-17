@@ -13,6 +13,7 @@ public class EmpresaResponseDTO {
     private String nombreLegal;
     private String nombreComercial;
     private String ruc;
+    private String marca;
     private String direccion;
     private String telefono;
     private String celular;

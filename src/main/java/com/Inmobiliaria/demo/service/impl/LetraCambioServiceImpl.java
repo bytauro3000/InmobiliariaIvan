@@ -26,6 +26,7 @@ import com.Inmobiliaria.demo.entity.ContratoCliente;
 import com.Inmobiliaria.demo.entity.Distrito;
 import com.Inmobiliaria.demo.entity.LetraCambio;
 import com.Inmobiliaria.demo.entity.PagoLetras;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.EstadoContrato;
 import com.Inmobiliaria.demo.enums.EstadoLetra;
 import com.Inmobiliaria.demo.enums.Moneda;
@@ -36,6 +37,7 @@ import com.Inmobiliaria.demo.repository.LetraCambioRepository;
 import com.Inmobiliaria.demo.service.LetraCambioService;
 import com.Inmobiliaria.demo.util.LetraCambioPdf;
 import com.Inmobiliaria.demo.util.LetraCambioPdfMerruic;
+import com.Inmobiliaria.demo.util.LetraCambioPdfVMA;
 import com.Inmobiliaria.demo.util.NumeroALetras;
 import com.Inmobiliaria.demo.config.EmpresaContext;
 
@@ -553,11 +555,12 @@ public class LetraCambioServiceImpl implements LetraCambioService {
                     "El contrato " + idContrato + " no tiene letras generadas.");
         }
 
-        // Detectar si es MERRUI por RUC
-        String ruc = EmpresaContext.empresaService.obtenerActiva().getRuc();
-        boolean esMerruic = "20552273223".equals(ruc);
+        EmpresaMarca marca = EmpresaMarca.resolver(EmpresaContext.empresaService.obtenerActiva());
 
-        if (esMerruic) {
+        if (marca == EmpresaMarca.VMA) {
+            return LetraCambioPdfVMA.generar(reportes, moneda);
+        }
+        if (marca == EmpresaMarca.MERRUIC) {
             return LetraCambioPdfMerruic.generar(reportes, moneda);
         }
         return LetraCambioPdf.generar(reportes, moneda);

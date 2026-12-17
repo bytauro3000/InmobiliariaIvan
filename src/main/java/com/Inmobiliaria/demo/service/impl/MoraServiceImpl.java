@@ -2,6 +2,7 @@ package com.Inmobiliaria.demo.service.impl;
 
 import com.Inmobiliaria.demo.dto.*;
 import com.Inmobiliaria.demo.entity.*;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.EstadoMora;
 import com.Inmobiliaria.demo.enums.Moneda;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
@@ -332,7 +333,10 @@ public class MoraServiceImpl implements MoraService {
             // Si es BOLETA, enviar a API-SUNAT ANTES de guardar en BD
             if (request.getTipoComprobante() == TipoComprobante.BOLETA) {
                 Cliente cliente = mora.getLetra().getContrato().getClientes().iterator().next().getCliente();
-                String descripcion = "Pago de mora";
+                Contrato contratoMora = mora.getLetra().getContrato();
+                String descripcion = EmpresaMarca.resolver(empresaService.obtenerActiva()) == EmpresaMarca.VMA
+                        ? DescripcionLotesUtil.descripcionMoraVma(contratoMora)
+                        : "Pago de mora";
                 comprobante.setDescripcion(descripcion);
                 sunatRespuesta = sunatEnvioService.enviarBoleta(cliente, mora.getLetra().getContrato(),
                         comprobante, request.getMontoPagado(), descripcion,
@@ -884,8 +888,12 @@ public class MoraServiceImpl implements MoraService {
         }
 
         Contrato contrato = moras.get(0).getLetra().getContrato();
-        if ("20552273223".equals(empresaService.obtenerActiva().getRuc())) {
+        EmpresaMarca marca = EmpresaMarca.resolver(empresaService.obtenerActiva());
+        if (marca == EmpresaMarca.MERRUIC) {
             return DescripcionLotesUtil.descripcionCombinadaMoraMerruic(contrato, numsLimpios.size());
+        }
+        if (marca == EmpresaMarca.VMA) {
+            return DescripcionLotesUtil.descripcionCombinadaMoraVma(contrato, numsLimpios.size());
         }
         return DescripcionLotesUtil.descripcionIvanConLetras(contrato, letrasStr);
     }

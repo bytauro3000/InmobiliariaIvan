@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.Inmobiliaria.demo.dto.EmpresaRequestDTO;
 import com.Inmobiliaria.demo.dto.EmpresaResponseDTO;
 import com.Inmobiliaria.demo.entity.Empresa;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.TipoCalculoMora;
 import com.Inmobiliaria.demo.service.EmpresaService;
 
@@ -70,6 +71,7 @@ public class EmpresaAdminController {
         dto.setNombreLegal(e.getNombreLegal());
         dto.setNombreComercial(e.getNombreComercial());
         dto.setRuc(e.getRuc());
+        dto.setMarca(EmpresaMarca.resolver(e).name());
         dto.setDireccion(e.getDireccion());
         dto.setTelefono(e.getTelefono());
         dto.setCelular(e.getCelular());
@@ -101,6 +103,13 @@ public class EmpresaAdminController {
         e.setNombreLegal(dto.getNombreLegal());
         e.setNombreComercial(dto.getNombreComercial());
         e.setRuc(dto.getRuc());
+        if (dto.getMarca() != null && !dto.getMarca().isBlank()) {
+            try {
+                e.setMarca(EmpresaMarca.valueOf(dto.getMarca().trim().toUpperCase()));
+            } catch (IllegalArgumentException ignored) {
+                e.setMarca(null);
+            }
+        }
         e.setDireccion(dto.getDireccion());
         e.setTelefono(dto.getTelefono());
         e.setCelular(dto.getCelular());

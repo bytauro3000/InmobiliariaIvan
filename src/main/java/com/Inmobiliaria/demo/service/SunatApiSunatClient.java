@@ -8,6 +8,7 @@ import com.Inmobiliaria.demo.entity.Cliente;
 import com.Inmobiliaria.demo.entity.Comprobante;
 import com.Inmobiliaria.demo.entity.Contrato;
 import com.Inmobiliaria.demo.entity.ContratoLote;
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.TipoCliente;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
 import com.Inmobiliaria.demo.service.EmpresaService;
@@ -610,8 +611,12 @@ public class SunatApiSunatClient {
                 .build();
     }
 
+    private EmpresaMarca marcaActiva() {
+        return EmpresaMarca.resolver(empresaService.obtenerActiva());
+    }
+
     private boolean esMerruic() {
-        return "20552273223".equals(empresaService.obtenerActiva().getRuc());
+        return marcaActiva() == EmpresaMarca.MERRUIC;
     }
 
     private String buildObservacion(String numeroOperacion) {
@@ -622,11 +627,15 @@ public class SunatApiSunatClient {
     }
 
     private String buildDescripcionDetalle(Contrato contrato, String descripcionDetalle) {
-        if (!esMerruic()) {
+        EmpresaMarca marca = marcaActiva();
+        if (marca != EmpresaMarca.MERRUIC && marca != EmpresaMarca.VMA) {
             return descripcionDetalle;
         }
         if (contrato.getLotes() == null || contrato.getLotes().isEmpty()) {
             return descripcionDetalle;
+        }
+        if (marca == EmpresaMarca.VMA) {
+            return com.Inmobiliaria.demo.util.DescripcionLotesUtil.descripcionBoletaVma(contrato);
         }
         return com.Inmobiliaria.demo.util.DescripcionLotesUtil.descripcionBoletaMerruic(contrato);
     }

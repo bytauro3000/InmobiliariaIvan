@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.TipoCalculoMora;
 
 import jakarta.persistence.Column;
@@ -38,6 +39,10 @@ public class Empresa {
 
     @Column(name = "ruc", nullable = false, length = 11)
     private String ruc;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "marca", length = 20)
+    private EmpresaMarca marca;
 
     @Column(name = "direccion", length = 300)
     private String direccion;
