@@ -118,27 +118,27 @@ public class LetraCambioPdfVMA {
                 // Número de letra
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getNumeroLetra(),
-                        46 + X_SHIFT_MM + ROW1_DX_ADJ_MM + NUMERO_LETRA_DX_MM, 22 + ROW1_DY_MM);
+                        52, 18);
 
                 // Distrito (posicion intercambiada con Fecha de Giro para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getDistritoNombre(),
-                        99 + X_SHIFT_MM + ROW1_DX_ADJ_MM, 23 + ROW1_DY_MM);
+                        98, 18);
 
                 // Fecha de Giro (posicion intercambiada con Distrito para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         formatearFecha(reporte.getFechaGiro()),
-                        127 + X_SHIFT_MM + ROW1_DX_ADJ_MM, 22 + ROW1_DY_MM);
+                        128, 18);
 
                 // Fecha de Vencimiento
                 escribir(canvas, fontBold, FONT_SIZE,
                         formatearFecha(reporte.getFechaVencimiento()),
-                        153 + X_SHIFT_MM + ROW1_DX_ADJ_MM, 23 + ROW1_DY_MM);
+                        152, 18);
 
                 // Importe
                 escribir(canvas, fontBold, FONT_SIZE,
                         simboloMoneda + formatearImporte(reporte.getImporte()),
-                        180 + X_SHIFT_MM + ROW1_DX_ADJ_MM, 22 + ROW1_DY_MM);
+                        183, 18);
 
                 // ── FILA 2 ────────────────────────────────────────────────────
                 // Fila 2: bajar 3 pt y desplazar 10 pt a la derecha
