@@ -198,13 +198,13 @@ public class LetraCambioPdfVMA {
                 float dirY = 61 + POST_ROW1_DY_MM + POST_ROW1_STEP2_DY_MM;
                 float dirWidthMm = 0f;
                 if (reporte.getCliente1Direccion() != null) {
-                    escribir(canvas, fontRegular, FONT_SIZE - 2f,
+                    escribir(canvas, fontRegular, FONT_SIZE - 3f,
                             reporte.getCliente1Direccion(),
                             dirX, dirY);
                     dirWidthMm = fontRegular.getWidth(
-                            reporte.getCliente1Direccion(), FONT_SIZE - 2f) * PT_TO_MM;
+                            reporte.getCliente1Direccion(), FONT_SIZE - 3f) * PT_TO_MM;
                 }
-                escribir(canvas, fontRegular, FONT_SIZE,
+                escribir(canvas, fontRegular, FONT_SIZE - 1f,
                         "distrito:" + reporte.getCliente1Distrito(),
                         dirX + dirWidthMm + 1f, dirY);
 
@@ -212,7 +212,7 @@ public class LetraCambioPdfVMA {
                 // DNI cliente 1 (posicion absoluta)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getCliente1NumDocumento(),
-                        59, 66);
+                        61, 64);
 
                 canvas.release();
             }
