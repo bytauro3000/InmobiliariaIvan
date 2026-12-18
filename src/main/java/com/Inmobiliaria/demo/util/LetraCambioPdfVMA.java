@@ -56,6 +56,8 @@ public class LetraCambioPdfVMA {
     private static final float ROW1_FECHA_GIRO_DX_MM = 0f;
     private static final float ROW1_FECHA_VENC_DX_MM = 2f;
     private static final float ROW1_IMPORTE_DX_MM = -2f;
+    private static final float POST_ROW1_DX_MM = 3f;
+    private static final float POST_ROW1_DY_MM = -2f;
 
     // ── Formateador de fechas: LocalDate → "dd/MM/yyyy" ───────────────────────
     // Igual que el frontend: `${dia}/${mes}/${anio}`
@@ -150,7 +152,7 @@ public class LetraCambioPdfVMA {
                 // Importe en letras
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getImporteLetras(),
-                        53, 40);
+                        53 + POST_ROW1_DX_MM, 40 + POST_ROW1_DY_MM);
 
                 // ── FILA 3 ────────────────────────────────────────────────────
                 // Cliente 1 (nombre + apellidos)
@@ -161,7 +163,7 @@ public class LetraCambioPdfVMA {
                         cliente1 += " " + reporte.getCliente1Apellidos();
                     }
                     escribir(canvas, fontBold, FONT_SIZE, cliente1,
-                            64, 51);
+                            64 + POST_ROW1_DX_MM, 51 + POST_ROW1_DY_MM);
                 }
 
                 // ── FILA 4 ────────────────────────────────────────────────────
@@ -173,12 +175,14 @@ public class LetraCambioPdfVMA {
                             && !reporte.getCliente2Apellidos().isBlank()) {
                         cliente2 += " " + reporte.getCliente2Apellidos();
                     }
-                    escribir(canvas, fontBold, FONT_SIZE, cliente2, 54, 56);
+                    escribir(canvas, fontBold, FONT_SIZE, cliente2,
+                            54 + POST_ROW1_DX_MM, 56 + POST_ROW1_DY_MM);
 
                     String dni2 = "DNI/RUC:" + reporte.getCliente2NumDocumento();
                     float anchoCliente2Mm = fontBold.getWidth(cliente2, FONT_SIZE) * PT_TO_MM;
                     escribir(canvas, fontBold, FONT_SIZE, dni2,
-                            54 + anchoCliente2Mm + 3f, 56);
+                            54 + POST_ROW1_DX_MM + anchoCliente2Mm + 3f,
+                            56 + POST_ROW1_DY_MM);
                 }
 
                 // ── FILA 5 ────────────────────────────────────────────────────
@@ -186,11 +190,11 @@ public class LetraCambioPdfVMA {
                 if (reporte.getCliente1Direccion() != null) {
                     escribir(canvas, fontBold, FONT_SIZE,
                             reporte.getCliente1Direccion(),
-                            64, 61);
+                            64 + POST_ROW1_DX_MM, 61 + POST_ROW1_DY_MM);
                 }
 
                 // ── FILA 6 ────────────────────────────────────────────────────
-                // DNI cliente 1
+                // DNI cliente 1 (queda sin desplazamiento)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getCliente1NumDocumento(),
                         106, 65);
@@ -198,7 +202,7 @@ public class LetraCambioPdfVMA {
                 // Distrito cliente 1
                 escribir(canvas, fontBold, FONT_SIZE,
                         "distrito:" + reporte.getCliente1Distrito(),
-                        88 + X_SHIFT_MM, 62);
+                        88 + X_SHIFT_MM + POST_ROW1_DX_MM, 62 + POST_ROW1_DY_MM);
 
                 canvas.release();
             }
