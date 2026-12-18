@@ -50,6 +50,8 @@ public class LetraCambioPdfVMA {
     private static final float NUMERO_LETRA_DX_MM = -5f;
     private static final float ROW1_DX_ADJ_MM = 10f;
     private static final float ROW2_DY_ADJ_MM = 5f;
+    private static final float ROW1_DX_FINAL_MM = 7f;
+    private static final float ROW1_FECHAS_Y_MM = 20f;
 
     // ── Formateador de fechas: LocalDate → "dd/MM/yyyy" ───────────────────────
     // Igual que el frontend: `${dia}/${mes}/${anio}`
@@ -118,27 +120,27 @@ public class LetraCambioPdfVMA {
                 // Número de letra
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getNumeroLetra(),
-                        52, 18);
+                        52 + ROW1_DX_FINAL_MM, 18);
 
                 // Distrito (posicion intercambiada con Fecha de Giro para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getDistritoNombre(),
-                        98, 18);
+                        98 + ROW1_DX_FINAL_MM, 18);
 
                 // Fecha de Giro (posicion intercambiada con Distrito para VMA)
                 escribir(canvas, fontBold, FONT_SIZE,
                         formatearFecha(reporte.getFechaGiro()),
-                        128, 18);
+                        128 + ROW1_DX_FINAL_MM, ROW1_FECHAS_Y_MM);
 
                 // Fecha de Vencimiento
                 escribir(canvas, fontBold, FONT_SIZE,
                         formatearFecha(reporte.getFechaVencimiento()),
-                        152, 18);
+                        152 + ROW1_DX_FINAL_MM, ROW1_FECHAS_Y_MM);
 
                 // Importe
                 escribir(canvas, fontBold, FONT_SIZE,
                         simboloMoneda + formatearImporte(reporte.getImporte()),
-                        183, 18);
+                        183 + ROW1_DX_FINAL_MM, 18);
 
                 // ── FILA 2 ────────────────────────────────────────────────────
                 // Fila 2: bajar 3 pt y desplazar 10 pt a la derecha
