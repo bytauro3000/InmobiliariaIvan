@@ -50,11 +50,11 @@ public class LetraCambioPdfVMA {
     private static final float NUMERO_LETRA_DX_MM = -5f;
     private static final float ROW1_DX_ADJ_MM = 10f;
     private static final float ROW2_DY_ADJ_MM = 5f;
-    private static final float ROW1_DX_FINAL_MM = 5f;
+    private static final float ROW1_DX_FINAL_MM = 9f;
     private static final float ROW1_FECHAS_Y_MM = 20f;
-    private static final float ROW1_DISTRITO_DX_MM = -2f;
-    private static final float ROW1_FECHA_GIRO_DX_MM = -1f;
-    private static final float ROW1_FECHA_VENC_DX_MM = -2f;
+    private static final float ROW1_DISTRITO_DX_MM = 2f;
+    private static final float ROW1_FECHA_GIRO_DX_MM = 0f;
+    private static final float ROW1_FECHA_VENC_DX_MM = 2f;
     private static final float ROW1_IMPORTE_DX_MM = -2f;
 
     // ── Formateador de fechas: LocalDate → "dd/MM/yyyy" ───────────────────────
