@@ -66,6 +66,7 @@ public class LetraCambioPdfVMA {
 
     // ── Rutas de fuentes en el classpath (idénticas a ComprobantePagoLetraPdf) ─
     private static final String FONT_COURIER_BOLD = "fonts/COURBD.TTF";
+    private static final String FONT_COURIER_REGULAR = "fonts/COUR.TTF";
 
     // ────────────────────────────────────────────────────────────────────────────
     // MÉTODO PRINCIPAL
@@ -107,6 +108,7 @@ public class LetraCambioPdfVMA {
             // PdfEncodings.WINANSI garantiza correcta representación de caracteres
             // latinos (ñ, tildes, etc.) en todos los sistemas operativos.
             PdfFont fontBold = cargarFuente(FONT_COURIER_BOLD);
+            PdfFont fontRegular = cargarFuente(FONT_COURIER_REGULAR);
 
             // ── SÍMBOLO DE MONEDA ─────────────────────────────────────────────
             // El frontend usa el template literal:
@@ -129,7 +131,7 @@ public class LetraCambioPdfVMA {
                         52 + ROW1_DX_FINAL_MM, 18);
 
                 // Distrito (posicion intercambiada con Fecha de Giro para VMA)
-                escribir(canvas, fontBold, FONT_SIZE,
+                escribir(canvas, fontRegular, FONT_SIZE,
                         reporte.getDistritoNombre(),
                         98 + ROW1_DX_FINAL_MM + ROW1_DISTRITO_DX_MM, 18);
 
@@ -188,7 +190,7 @@ public class LetraCambioPdfVMA {
                 // ── FILA 5 ────────────────────────────────────────────────────
                 // Dirección cliente 1
                 if (reporte.getCliente1Direccion() != null) {
-                    escribir(canvas, fontBold, FONT_SIZE,
+                    escribir(canvas, fontRegular, FONT_SIZE - 2f,
                             reporte.getCliente1Direccion(),
                             64 + POST_ROW1_DX_MM, 61 + POST_ROW1_DY_MM);
                 }
