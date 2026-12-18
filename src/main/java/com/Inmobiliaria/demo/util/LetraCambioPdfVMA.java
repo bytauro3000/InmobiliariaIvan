@@ -132,8 +132,8 @@ public class LetraCambioPdfVMA {
                         reporte.getNumeroLetra(),
                         52 + ROW1_DX_FINAL_MM, 18);
 
-                // Distrito (posicion intercambiada con Fecha de Giro para VMA)
-                escribir(canvas, fontRegular, FONT_SIZE,
+                // Distrito / lugar de giro (posicion intercambiada con Fecha de Giro para VMA)
+                escribir(canvas, fontBold, FONT_SIZE,
                         reporte.getDistritoNombre(),
                         98 + ROW1_DX_FINAL_MM + ROW1_DISTRITO_DX_MM, 18);
 
