@@ -4,6 +4,7 @@ import com.Inmobiliaria.demo.dto.PagoLetraRequestDTO;
 import com.Inmobiliaria.demo.dto.PagoLetraResponseDTO;
 import com.Inmobiliaria.demo.dto.PagosMultiplesRequestDTO;
 import com.Inmobiliaria.demo.dto.SugerenciaNumeroComprobanteDTO;
+import com.Inmobiliaria.demo.dto.SugerenciaPagoContratoDTO;
 import com.Inmobiliaria.demo.entity.Comprobante;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,6 +50,7 @@ public interface PagoLetraService {
 
     String previewSiguienteNumeroComprobante(TipoComprobante tipoComprobante);
     SugerenciaNumeroComprobanteDTO sugerirNumeroComprobante(TipoComprobante tipoComprobante);
+    SugerenciaPagoContratoDTO obtenerSugerenciaPagoContrato(Integer idContrato);
     BigDecimal consultarSaldoPendiente(Integer idLetra);
 
     /**

@@ -26,6 +26,12 @@ public interface PagoLetraRepository extends JpaRepository<PagoLetras, Integer> 
         nativeQuery = true)
     List<PagoLetras> findByLetraContratoIdContrato(@Param("idContrato") Integer idContrato);
 
+    @Query("SELECT p FROM PagoLetras p " +
+           "JOIN FETCH p.letra l " +
+           "LEFT JOIN FETCH p.comprobante c " +
+           "WHERE l.contrato.idContrato = :idContrato")
+    List<PagoLetras> findByLetraContratoIdContratoConRelaciones(@Param("idContrato") Integer idContrato);
+
     long countByLetraIdLetra(Integer idLetra);
 
     @Query("SELECT p FROM PagoLetras p " +
@@ -82,6 +88,17 @@ public interface PagoLetraRepository extends JpaRepository<PagoLetras, Integer> 
         "AND (pl.anulado = false OR pl.anulado IS NULL)",
         nativeQuery = true)
     Optional<Integer> findMaxNumeroLetraPagadoByContrato(@Param("idContrato") Integer idContrato);
+
+    @Query(value =
+        "SELECT COALESCE(c.tipo_comprobante, '') " +
+        "FROM pago_letra pl " +
+        "JOIN letra_cambio lc ON pl.id_letra = lc.id_letra " +
+        "LEFT JOIN comprobante c ON pl.id_comprobante = c.id_comprobante " +
+        "WHERE lc.id_contrato = :idContrato " +
+        "AND (pl.anulado = false OR pl.anulado IS NULL) " +
+        "ORDER BY pl.id_pago DESC LIMIT 1",
+        nativeQuery = true)
+    String findUltimoTipoComprobanteActivoByContrato(@Param("idContrato") Integer idContrato);
 
     @Query(value =
         "SELECT COALESCE(SUM(importe_pagado), 0) " +

@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -34,18 +35,21 @@ public class NotificacionAdminEmailService {
     @Value("${notificacion.admin.email}")
     private String adminEmail;
 
+    @Async
     public void notificarPagoLetra(String detalleLetra, String clienteNombre, BigDecimal importe, Moneda moneda, String medioPago,
                                    LocalDateTime fechaPago, LocalDateTime fechaOperacion, Integer idPago) {
         enviar(new NotificacionPago("PAGO DE LETRA", "PAGO_LETRA", idPago,
                 detalleLetra, clienteNombre, importe, moneda, medioPago, fechaPago, fechaOperacion));
     }
 
+    @Async
     public void notificarPagoMora(String detalleMora, String clienteNombre, BigDecimal importe, Moneda moneda, String medioPago,
                                   LocalDateTime fechaPago, LocalDateTime fechaOperacion, Integer idPagoMora) {
         enviar(new NotificacionPago("PAGO DE MORA", "PAGO_MORA", idPagoMora,
                 detalleMora, clienteNombre, importe, moneda, medioPago, fechaPago, fechaOperacion));
     }
 
+    @Async
     public void notificarPagoInicial(String detalle, String clienteNombre, BigDecimal importe, Moneda moneda, String medioPago,
                                      LocalDateTime fechaPago, LocalDateTime fechaOperacion, Integer idPagoInicial) {
         enviar(new NotificacionPago("PAGO INICIAL / CUOTA", "PAGO_INICIAL", idPagoInicial,

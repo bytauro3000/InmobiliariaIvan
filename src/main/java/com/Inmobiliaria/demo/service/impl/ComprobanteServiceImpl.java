@@ -296,10 +296,8 @@ public class ComprobanteServiceImpl implements ComprobanteService {
                 ));
 
         // 2. Calcular el siguiente esperado DENTRO del lock (máximo entre contador y BD real)
-        int esperado = Math.max(contador.getUltimoNumero(),
-                comprobanteRepository.findMaxNumeroByTipoAndSerie(tipoComprobante, serie) == null
-                        ? 0
-                        : comprobanteRepository.findMaxNumeroByTipoAndSerie(tipoComprobante, serie)) + 1;
+        Integer maxNumeroRaw = comprobanteRepository.findMaxNumeroByTipoAndSerie(tipoComprobante, serie);
+        int esperado = Math.max(contador.getUltimoNumero(), maxNumeroRaw == null ? 0 : maxNumeroRaw) + 1;
 
         // 3. El número solicitado queda libre y es el esperado → usarlo.
         //    Si ya existe o no es el esperado para series SUNAT → usar el esperado.

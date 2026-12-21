@@ -6,6 +6,7 @@ import com.Inmobiliaria.demo.dto.PagoLetraRequestDTO;
 import com.Inmobiliaria.demo.dto.PagoLetraResponseDTO;
 import com.Inmobiliaria.demo.dto.PagosMultiplesRequestDTO;
 import com.Inmobiliaria.demo.dto.SugerenciaNumeroComprobanteDTO;
+import com.Inmobiliaria.demo.dto.SugerenciaPagoContratoDTO;
 import com.Inmobiliaria.demo.entity.Comprobante;
 import com.Inmobiliaria.demo.entity.LetraCambio;
 import com.Inmobiliaria.demo.entity.PagoLetras;
@@ -70,6 +71,12 @@ public class PagoLetraController {
     public ResponseEntity<List<PagoLetraResponseDTO>> listarPorContrato(
             @PathVariable Integer idContrato) {
         return ResponseEntity.ok(pagoLetraService.listarPorContrato(idContrato));
+    }
+
+    @GetMapping("/contrato/{idContrato}/sugerencia")
+    public ResponseEntity<SugerenciaPagoContratoDTO> obtenerSugerenciaPagoContrato(
+            @PathVariable Integer idContrato) {
+        return ResponseEntity.ok(pagoLetraService.obtenerSugerenciaPagoContrato(idContrato));
     }
 
     @GetMapping("/letra/{idLetra}")

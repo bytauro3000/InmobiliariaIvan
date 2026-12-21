@@ -6,6 +6,7 @@ import com.Inmobiliaria.demo.dto.PagoLetraRequestDTO;
 import com.Inmobiliaria.demo.dto.PagoLetraResponseDTO;
 import com.Inmobiliaria.demo.dto.PagosMultiplesRequestDTO;
 import com.Inmobiliaria.demo.dto.SugerenciaNumeroComprobanteDTO;
+import com.Inmobiliaria.demo.dto.SugerenciaPagoContratoDTO;
 import com.Inmobiliaria.demo.entity.*;
 import com.Inmobiliaria.demo.enums.*;
 import com.Inmobiliaria.demo.exception.NegocioException;
@@ -557,9 +558,46 @@ public class PagoLetraServiceImpl implements PagoLetraService {
 
     @Override
     @Transactional(readOnly = true)
+    public SugerenciaPagoContratoDTO obtenerSugerenciaPagoContrato(Integer idContrato) {
+        SugerenciaPagoContratoDTO sugerencia = new SugerenciaPagoContratoDTO();
+        sugerencia.setMaximaLetraPagada(
+            pagoLetraRepository.findMaxNumeroLetraPagadoByContrato(idContrato).orElse(0));
+
+        String tipoRaw = pagoLetraRepository.findUltimoTipoComprobanteActivoByContrato(idContrato);
+        if (tipoRaw == null || tipoRaw.isBlank()) {
+            return sugerencia;
+        }
+
+        try {
+            TipoComprobante tipo = TipoComprobante.valueOf(tipoRaw);
+            sugerencia.setTipoComprobante(tipo);
+            sugerencia.setNumeroComprobante(comprobanteService.previewSiguienteNumero(tipo));
+        } catch (IllegalArgumentException ignored) {
+        }
+
+        return sugerencia;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<PagoLetraResponseDTO> listarPorContrato(Integer idContrato) {
-        return pagoLetraRepository.findByLetraContratoIdContrato(idContrato)
-            .stream().map(this::mapToDTO).collect(Collectors.toList());
+        List<PagoLetras> pagos = pagoLetraRepository.findByLetraContratoIdContratoConRelaciones(idContrato);
+        if (pagos.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Integer> idsPago = pagos.stream().map(PagoLetras::getIdPago).collect(Collectors.toList());
+        Map<Integer, List<String>> vouchersPorPago = voucherRepository
+            .findByTipoOrigenAndReferenciaIdIn("PAGO_LETRA", idsPago)
+            .stream()
+            .collect(Collectors.groupingBy(
+                Voucher::getReferenciaId,
+                Collectors.mapping(Voucher::getUrl, Collectors.toList())));
+
+        return pagos.stream()
+            .sorted(Comparator.comparingInt(p -> extraerNumeroLetra(p.getLetra().getNumeroLetra())))
+            .map(p -> mapToDTO(p, vouchersPorPago))
+            .collect(Collectors.toList());
     }
 
     @Override
