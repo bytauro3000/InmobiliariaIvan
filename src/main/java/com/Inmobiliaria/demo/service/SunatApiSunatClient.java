@@ -401,6 +401,56 @@ public class SunatApiSunatClient {
         }
     }
 
+    /**
+     * Descarga el XML y el CDR (ZIP) de una boleta desde API-SUNAT.
+     * Busca el id de la boleta por serie+correlativo y luego usa los endpoints
+     * /boletas/{id}/xml y /boletas/{id}/cdr con las credenciales del tenant.
+     */
+    public ArchivosBoleta obtenerArchivosBoleta(String serie, Integer correlativo) {
+        Map<String, Object> estado = consultarEstadoComprobante(serie, correlativo, TipoComprobante.BOLETA);
+        Integer apiSunatId = (Integer) estado.get("apiSunatId");
+
+        if (apiSunatId == null) {
+            log.warn("No se encontró ID en API SUNAT para la boleta {}-{}; no se pueden descargar XML/CDR.",
+                    serie, correlativo);
+            return new ArchivosBoleta(null, null);
+        }
+
+        byte[] xml = descargarArchivoBoleta(apiSunatId, "xml");
+        byte[] cdr = descargarArchivoBoleta(apiSunatId, "cdr");
+        return new ArchivosBoleta(xml, cdr);
+    }
+
+    private byte[] descargarArchivoBoleta(Integer apiSunatId, String formato) {
+        String url = baseUrl + "/boletas/" + apiSunatId + "/" + formato;
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Api-Key", apiKey);
+        headers.set("X-Api-Secret", apiSecret);
+
+        try {
+            ResponseEntity<byte[]> response = restTemplate.exchange(
+                    url, HttpMethod.GET, new HttpEntity<>(headers), byte[].class);
+            byte[] body = response.getBody();
+            if (response.getStatusCode().is2xxSuccessful() && body != null && body.length > 0) {
+                log.info("Descargado {} de boleta API SUNAT id={} ({} bytes).", formato, apiSunatId, body.length);
+                return body;
+            }
+            log.warn("API SUNAT no devolvió {} para boleta id={} (status={}).",
+                    formato, apiSunatId, response.getStatusCode());
+            return null;
+        } catch (HttpClientErrorException e) {
+            log.warn("API SUNAT {} no disponible para boleta id={}: status={}, body={}",
+                    formato, apiSunatId, e.getStatusCode().value(), e.getResponseBodyAsString());
+            return null;
+        } catch (Exception e) {
+            log.warn("Error descargando {} de boleta id={} desde API SUNAT: {}",
+                    formato, apiSunatId, e.getMessage());
+            return null;
+        }
+    }
+
+    public record ArchivosBoleta(byte[] xml, byte[] cdr) {}
+
     private ApiSunatCreditNoteRequest buildCreditNoteRequest(Cliente cliente, Contrato contrato,
                                                              Comprobante notaCredito,
                                                              Comprobante comprobanteOriginal,

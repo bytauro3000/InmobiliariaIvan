@@ -7,6 +7,7 @@ import com.Inmobiliaria.demo.enums.EmpresaMarca;
 import com.Inmobiliaria.demo.enums.Moneda;
 import com.Inmobiliaria.demo.enums.TipoComprobante;
 import com.Inmobiliaria.demo.service.EmailService;
+import com.Inmobiliaria.demo.service.SunatApiSunatClient;
 import com.Inmobiliaria.demo.util.BoletaElectronicaPdf;
 import com.Inmobiliaria.demo.util.ComprobantePagoLetraPdf;
 import com.Inmobiliaria.demo.service.EmpresaService;
@@ -30,6 +31,7 @@ public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
     private final EmpresaService empresaService;
+    private final SunatApiSunatClient sunatApiSunatClient;
 
     @Override
     public void enviarComprobante(PagoLetras pago, String destinatario) {
@@ -47,6 +49,8 @@ public class EmailServiceImpl implements EmailService {
                 nombreArchivo = "comprobante-pago-" + pago.getIdPago() + ".pdf";
             }
 
+            SunatApiSunatClient.ArchivosBoleta archivosSunat = obtenerArchivosBoleta(comp);
+
             MimeMessage mensaje = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mensaje, true, "UTF-8");
 
@@ -54,6 +58,7 @@ public class EmailServiceImpl implements EmailService {
             helper.setSubject("Comprobante de Pago - " + empresaService.obtenerActiva().getNombreLegal());
             helper.setText(construirCuerpo(pago), true);
             helper.addAttachment(nombreArchivo, new ByteArrayResource(pdf), "application/pdf");
+            adjuntarArchivosBoleta(helper, comp, archivosSunat);
 
             mailSender.send(mensaje);
             log.info("Comprobante enviado a {} para el pago ID {}", destinatario, pago.getIdPago());
@@ -91,6 +96,7 @@ public class EmailServiceImpl implements EmailService {
             }
 
             String cuerpo = construirCuerpoMultiple(pagos);
+            SunatApiSunatClient.ArchivosBoleta archivosSunat = obtenerArchivosBoleta(comp);
 
             for (String destinatario : destinatarios) {
                 try {
@@ -100,6 +106,7 @@ public class EmailServiceImpl implements EmailService {
                     helper.setSubject("Comprobante de Pago - " + empresaService.obtenerActiva().getNombreLegal());
                     helper.setText(cuerpo, true);
                     helper.addAttachment(nombreArchivo, new ByteArrayResource(pdf), "application/pdf");
+                    adjuntarArchivosBoleta(helper, comp, archivosSunat);
                     mailSender.send(mensaje);
                     log.info("Comprobante enviado a {} (pagos: {})", destinatario,
                             pagos.stream().map(p -> String.valueOf(p.getIdPago())).collect(Collectors.joining(",")));
@@ -109,6 +116,36 @@ public class EmailServiceImpl implements EmailService {
             }
         } catch (Exception e) {
             log.error("Error generando PDF para envío múltiple: {}", e.getMessage());
+        }
+    }
+
+    private SunatApiSunatClient.ArchivosBoleta obtenerArchivosBoleta(Comprobante comp) {
+        if (comp == null || comp.getTipoComprobante() != TipoComprobante.BOLETA
+                || comp.getSerie() == null || !comp.getSerie().startsWith("B")
+                || comp.getNumero() == null) {
+            return new SunatApiSunatClient.ArchivosBoleta(null, null);
+        }
+        try {
+            return sunatApiSunatClient.obtenerArchivosBoleta(comp.getSerie(), comp.getNumero());
+        } catch (Exception e) {
+            log.warn("No se pudieron obtener XML/CDR de la boleta {}: {}",
+                    comp.getNumeroCompleto(), e.getMessage());
+            return new SunatApiSunatClient.ArchivosBoleta(null, null);
+        }
+    }
+
+    private void adjuntarArchivosBoleta(MimeMessageHelper helper,
+                                        Comprobante comp,
+                                        SunatApiSunatClient.ArchivosBoleta archivos) throws Exception {
+        if (comp == null || archivos == null) return;
+
+        if (archivos.xml() != null && archivos.xml().length > 0) {
+            helper.addAttachment(comp.getNumeroCompleto() + ".xml",
+                    new ByteArrayResource(archivos.xml()), "application/xml");
+        }
+        if (archivos.cdr() != null && archivos.cdr().length > 0) {
+            helper.addAttachment("R-" + comp.getNumeroCompleto() + ".zip",
+                    new ByteArrayResource(archivos.cdr()), "application/zip");
         }
     }
 

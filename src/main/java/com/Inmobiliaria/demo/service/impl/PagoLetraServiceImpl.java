@@ -12,6 +12,7 @@ import com.Inmobiliaria.demo.enums.*;
 import com.Inmobiliaria.demo.exception.NegocioException;
 import com.Inmobiliaria.demo.repository.ComprobanteRepository;
 import com.Inmobiliaria.demo.repository.*;
+import com.Inmobiliaria.demo.service.BoletaEmailDiferidoService;
 import com.Inmobiliaria.demo.service.ComprobanteService;
 import com.Inmobiliaria.demo.service.EmpresaService;
 import com.Inmobiliaria.demo.service.PagoLetraService;
@@ -65,6 +66,7 @@ public class PagoLetraServiceImpl implements PagoLetraService {
     private final SunatEnvioService            sunatEnvioService;
     private final EmpresaService               empresaService;
     private final NotificacionAdminEmailService notificacionAdminEmailService;
+    private final BoletaEmailDiferidoService   boletaEmailDiferidoService;
 
     // ─── LETRAS PAGADAS NECESARIAS PARA OBTENER UNA GRATIS ────────────────────
     private static final int LETRAS_PARA_GRATIS = 10;
@@ -795,10 +797,19 @@ public class PagoLetraServiceImpl implements PagoLetraService {
         verificarYActualizarEstadoContrato(letra.getContrato());
 
         PagoLetras finalPago = pagoGuardado;
+        final Long idComprobanteDiferido = (comprobante != null
+                && comprobante.getTipoComprobante() == TipoComprobante.BOLETA
+                && comprobante.getSerie() != null
+                && comprobante.getSerie().startsWith("B"))
+                ? comprobante.getIdComprobante()
+                : null;
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
                 notificarAdminPagoLetra(finalPago);
+                if (idComprobanteDiferido != null) {
+                    boletaEmailDiferidoService.programarEnvioBoleta(idComprobanteDiferido);
+                }
             }
         });
 
@@ -1065,6 +1076,20 @@ public class PagoLetraServiceImpl implements PagoLetraService {
 
         letraCambioRepository.findById(request.getPagos().get(0).getIdLetra())
             .ifPresent(l -> verificarYActualizarEstadoContrato(l.getContrato()));
+
+        if (comprobanteCompartido != null
+                && comprobanteCompartido.getTipoComprobante() == TipoComprobante.BOLETA
+                && comprobanteCompartido.getSerie() != null
+                && comprobanteCompartido.getSerie().startsWith("B")
+                && comprobanteCompartido.getIdComprobante() != null) {
+            final Long idComprobanteDiferido = comprobanteCompartido.getIdComprobante();
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    boletaEmailDiferidoService.programarEnvioBoleta(idComprobanteDiferido);
+                }
+            });
+        }
 
         // Poblar sunatAceptado/sunatMensaje en cada response
         String advertenciaMulti = null;

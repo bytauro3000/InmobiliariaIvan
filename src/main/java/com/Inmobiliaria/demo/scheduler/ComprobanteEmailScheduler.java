@@ -115,7 +115,7 @@ public class ComprobanteEmailScheduler {
                         // Solo se envía al correo de prueba. Para producción:
                         // 1. Elimina las dos líneas siguientes
                         // 2. Descomenta: log.info("Enviando comprobante {} a: {}", ...)
-                        List<String> emailsDestino = List.of("bytauro3000@gmail.com");
+                        List<String> emailsDestino = List.of("bytauro2026@gmail.com");
                         log.info("MODO PRUEBA — comprobante {} redirigido a: {} (originales: {})",
                                 entry.getKey(), emailsDestino, emails);
                         // ── FIN MODO PRUEBA ──────────────────────────────────────────────────
