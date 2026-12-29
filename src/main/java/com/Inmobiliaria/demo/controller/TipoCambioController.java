@@ -20,10 +20,10 @@ public class TipoCambioController {
     @GetMapping("/api/public/tipo-cambio")
     public ResponseEntity<Map<String, BigDecimal>> obtenerTipoCambio() {
         return ResponseEntity.ok(Map.of(
-            "oficial",  tipoCambioService.obtenerTipoCambioOficial(),  // precio de mercado API
-            "empresa",  tipoCambioService.obtenerTipoCambioEmpresa(),  // oficial + 0.02  (contratos)
-            "compra",   tipoCambioService.obtenerTipoCambioCompra(),   // oficial + 0.0206 (cliente compra $)
-            "venta",    tipoCambioService.obtenerTipoCambioVenta(),    // oficial - 0.0054 (cliente vende $)
+            "oficial",  tipoCambioService.obtenerTipoCambioOficial(),
+            "empresa",  tipoCambioService.obtenerTipoCambioEmpresa(),
+            "compra",   tipoCambioService.obtenerTipoCambioCompra(),
+            "venta",    tipoCambioService.obtenerTipoCambioVenta(),
             "respaldo", configService.getTipoCambioRespaldo()
         ));
     }

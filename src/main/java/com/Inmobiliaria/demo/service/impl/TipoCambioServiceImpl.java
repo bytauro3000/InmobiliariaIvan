@@ -29,10 +29,6 @@ public class TipoCambioServiceImpl implements TipoCambioService {
 
     private static final String API_URL = "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639PD-PD04640PD/json/%s/%s";
 
-    private static final BigDecimal MARGEN_EMPRESA = new BigDecimal("0.02");
-    private static final BigDecimal MARGEN_COMPRA = new BigDecimal("0.0206");
-    private static final BigDecimal MARGEN_VENTA  = new BigDecimal("0.0054");
-
     @Value("${tipocambio.url:}")
     private String proxyUrl;
 
@@ -42,6 +38,8 @@ public class TipoCambioServiceImpl implements TipoCambioService {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private BigDecimal tipoCambioCache = null;
+    private BigDecimal tipoCambioSbsCompra = null;
+    private BigDecimal tipoCambioSbsVenta = null;
 
     private static RestTemplate buildRestTemplate(int connectTimeoutMs, int readTimeoutMs) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -57,23 +55,17 @@ public class TipoCambioServiceImpl implements TipoCambioService {
 
     @Override
     public BigDecimal obtenerTipoCambioEmpresa() {
-        return obtenerTipoCambioOficial()
-                .add(MARGEN_EMPRESA)
-                .setScale(3, RoundingMode.HALF_UP);
+        return obtenerTipoCambioOficial();
     }
 
     @Override
     public BigDecimal obtenerTipoCambioCompra() {
-        return obtenerTipoCambioOficial()
-                .add(MARGEN_COMPRA)
-                .setScale(3, RoundingMode.HALF_UP);
+        return tipoCambioSbsVenta != null ? tipoCambioSbsVenta : obtenerTipoCambioOficial();
     }
 
     @Override
     public BigDecimal obtenerTipoCambioVenta() {
-        return obtenerTipoCambioOficial()
-                .subtract(MARGEN_VENTA)
-                .setScale(3, RoundingMode.HALF_UP);
+        return tipoCambioSbsCompra != null ? tipoCambioSbsCompra : obtenerTipoCambioOficial();
     }
 
     @Scheduled(fixedRate = 3_600_000)
@@ -132,6 +124,8 @@ public class TipoCambioServiceImpl implements TipoCambioService {
                 throw new RuntimeException("No se encontró un período válido con datos en los últimos 7 días");
             }
 
+            tipoCambioSbsCompra = compra;
+            tipoCambioSbsVenta = venta;
             tipoCambioCache = compra.add(venta)
                     .divide(new BigDecimal("2"), 3, RoundingMode.HALF_UP);
 
