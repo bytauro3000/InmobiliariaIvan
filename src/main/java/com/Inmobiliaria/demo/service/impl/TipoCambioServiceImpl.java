@@ -50,7 +50,8 @@ public class TipoCambioServiceImpl implements TipoCambioService {
 
     @Override
     public BigDecimal obtenerTipoCambioOficial() {
-        return tipoCambioCache != null ? tipoCambioCache : configService.getTipoCambioRespaldo();
+        BigDecimal valor = tipoCambioCache != null ? tipoCambioCache : configService.getTipoCambioRespaldo();
+        return valor.setScale(2, RoundingMode.HALF_UP);
     }
 
     @Override
@@ -60,12 +61,14 @@ public class TipoCambioServiceImpl implements TipoCambioService {
 
     @Override
     public BigDecimal obtenerTipoCambioCompra() {
-        return tipoCambioSbsVenta != null ? tipoCambioSbsVenta : obtenerTipoCambioOficial();
+        BigDecimal valor = tipoCambioSbsVenta != null ? tipoCambioSbsVenta : obtenerTipoCambioOficial();
+        return valor.setScale(2, RoundingMode.HALF_UP);
     }
 
     @Override
     public BigDecimal obtenerTipoCambioVenta() {
-        return tipoCambioSbsCompra != null ? tipoCambioSbsCompra : obtenerTipoCambioOficial();
+        BigDecimal valor = tipoCambioSbsCompra != null ? tipoCambioSbsCompra : obtenerTipoCambioOficial();
+        return valor.setScale(2, RoundingMode.HALF_UP);
     }
 
     @Scheduled(fixedRate = 3_600_000)
